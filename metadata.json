@@ -1,0 +1,6 @@
+{
+  "name": "TraceLens AI",
+  "description": "Browser-based PCB reverse engineering and schematic reconstruction workstation powered by Gemini multimodal vision.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

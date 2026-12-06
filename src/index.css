@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg-canvas: #F2F4FA;
+    --text-primary: #1E293B;
+    --scroll-track: #EEF1F8;
+    --scroll-thumb: #CBD5E7;
+    --scroll-thumb-hover: #9FB0CC;
+    --slider-track: #DCE3F0;
+    --slider-thumb: #5B8DEF;
+    --slider-thumb-hover: #3B73E0;
+    --slider-thumb-border: #FFFFFF;
+  }
+
+  .dark {
+    --bg-canvas: #0B0F17;
+    --text-primary: #F1F5F9;
+    --scroll-track: #0B0F17;
+    --scroll-thumb: #1F2937;
+    --scroll-thumb-hover: #374151;
+    --slider-track: #1F2937;
+    --slider-thumb: #06B6D4;
+    --slider-thumb-hover: #22D3EE;
+    --slider-thumb-border: #0B0F17;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Precision engineering scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+/* Range input styling for workstation sliders */
+input[type="range"].engineering-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--slider-track);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"].engineering-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--slider-thumb);
+  border: 1.5px solid var(--slider-thumb-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].engineering-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: var(--slider-thumb-hover);
+}

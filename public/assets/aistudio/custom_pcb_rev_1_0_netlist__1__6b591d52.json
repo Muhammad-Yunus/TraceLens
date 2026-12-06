@@ -1,0 +1,1055 @@
+{
+  "project": "Custom PCB Rev 1.0",
+  "exportedAt": "2026-12-06T05:22:11.265Z",
+  "components": [
+    {
+      "designator": "R13",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "R13",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R12",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "R12",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P11",
+      "partNumber": "3-Pin Analog Input Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "P11 AGND AI- AI+",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "AGND",
+          "pinType": "power_in",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P9",
+      "partNumber": "3-Pin Sensor/IO Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "P9 AI- AI+ PO",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "PO",
+          "pinType": "bidirectional",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P7",
+      "partNumber": "4-Pin Sensor/IO Header",
+      "package": "HDR-1x4",
+      "side": "top",
+      "topMarking": "P7 AI- AI+ PO PFI",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "PFI",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "PO",
+          "pinType": "bidirectional",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P5",
+      "partNumber": "3-Pin Analog Input Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "P5 AGND AI+ AI-",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "AGND",
+          "pinType": "power_in",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P3",
+      "partNumber": "3-Pin Analog Input and 2.5V Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "P3 2.5 AI- AI+",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "2.5V",
+          "pinType": "power_in",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P4",
+      "partNumber": "2-Pin Analog Input Header",
+      "package": "HDR-1x2",
+      "side": "top",
+      "topMarking": "P4 AI- AI+",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "H2",
+      "partNumber": "Header",
+      "package": "HDR-1x2",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "P1",
+          "pinType": "power_out",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "P2",
+          "pinType": "power_out",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "U1",
+      "partNumber": "8-Pin DIP IC",
+      "package": "DIP-8",
+      "side": "top",
+      "topMarking": "U1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "VCC",
+          "pinType": "power_in",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Input",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "Output",
+          "pinType": "output",
+          "net": null
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "Input",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "Output",
+          "pinType": "output",
+          "net": null
+        },
+        {
+          "pinNumber": "7",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        },
+        {
+          "pinNumber": "8",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "C3",
+      "partNumber": "Capacitor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "C3",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "R3",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "R3",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "C1",
+      "partNumber": "Capacitor",
+      "package": "Ceramic-Disc",
+      "side": "top",
+      "topMarking": "C5",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "C5",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "C5",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "C5",
+      "partNumber": "Capacitor",
+      "package": "Ceramic-Disc",
+      "side": "top",
+      "topMarking": "C5",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "C1",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "C1",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "H1",
+      "partNumber": "2-Pin Header Connector",
+      "package": "HDR-1x2",
+      "side": "top",
+      "topMarking": "H1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "H1",
+          "pinType": "bidirectional",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "H1",
+          "pinType": "bidirectional",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R3",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "R5",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "R5",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "R5",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R3_1",
+      "partNumber": "Resistor",
+      "package": "",
+      "side": "top",
+      "topMarking": "R3_1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "LED+",
+          "pinType": "power_out",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "LED-",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P6",
+      "partNumber": "3-Pin Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "OTI",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Signal",
+          "pinType": "bidirectional",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "U2",
+      "partNumber": "LM34 Temperature Sensor",
+      "package": "TO-92",
+      "side": "top",
+      "topMarking": "LM34",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Output",
+          "pinType": "output",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "D1",
+      "partNumber": "Diode",
+      "package": "",
+      "side": "top",
+      "topMarking": "D1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Output",
+          "pinType": "output",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P2",
+      "partNumber": "3-Pin Header",
+      "package": "HDR-1x3",
+      "side": "top",
+      "topMarking": "PIE20",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Signal",
+          "pinType": "bidirectional",
+          "net": null
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R10",
+      "partNumber": "Photoresistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "PHOTO",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "input",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "C4",
+      "partNumber": "Capacitor",
+      "package": "Radial-2.5",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "C7",
+      "partNumber": "Capacitor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "positive",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "negative",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R4",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "R4",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "positive",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "negative",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R8",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Terminal",
+          "pinType": "passive",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Terminal",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "U5",
+      "partNumber": "6-Pin IC",
+      "package": "DIP-6",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "VCC",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Input",
+          "pinType": "input",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "Output",
+          "pinType": "output",
+          "net": null
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "NC",
+          "pinType": "nc",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R3",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Terminal",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Terminal",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "D2",
+      "partNumber": "Diode",
+      "package": "",
+      "side": "top",
+      "topMarking": "D2",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Positive",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Negative",
+          "pinType": "power_in",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R11",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "TILT",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R5",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R7",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "D4",
+      "partNumber": "Diode",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "D4",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "R6",
+      "partNumber": "Resistor",
+      "package": "Axial-0.4",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ANODE",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "CATHODE",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "S4",
+      "partNumber": "PHOTO RESISTOR",
+      "package": "N/A",
+      "side": "top",
+      "topMarking": "S4",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "C6",
+      "partNumber": "100nF",
+      "package": "0805",
+      "side": "top",
+      "topMarking": "100N",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Vin",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "Vout",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    },
+    {
+      "designator": "R20",
+      "partNumber": "4.7k",
+      "package": "0603",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "B",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "R10",
+      "partNumber": "4.7k Ohm",
+      "package": "0603",
+      "side": "top",
+      "topMarking": "",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "B",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "C2",
+      "partNumber": "100nF",
+      "package": "0603",
+      "side": "top",
+      "topMarking": "C2",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "B",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P8",
+      "partNumber": "LED",
+      "package": "SMD",
+      "side": "top",
+      "topMarking": "LED",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "power_out",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "C",
+          "pinType": "power_out",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P10",
+      "partNumber": "unknown",
+      "package": "unknown",
+      "side": "top",
+      "topMarking": "6U",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "unknown",
+          "pinType": "nc",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "unknown",
+          "pinType": "nc",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "P2",
+      "partNumber": "N/A",
+      "package": "N/A",
+      "side": "top",
+      "topMarking": "N/A",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "Vin",
+          "pinType": "power_in",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "pinType": "power_out",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "Fuse",
+      "partNumber": "Fuse",
+      "package": "",
+      "side": "top",
+      "topMarking": "Fuse",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": null
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "B",
+          "pinType": "passive",
+          "net": null
+        }
+      ]
+    },
+    {
+      "designator": "Fuse",
+      "partNumber": "Fuse",
+      "package": "",
+      "side": "top",
+      "topMarking": "Fuse",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": "NET_001"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "B",
+          "pinType": "passive",
+          "net": "NET_001"
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "NET_001",
+      "color": "#06B6D4",
+      "connections": [
+        "U1.1 (VCC)",
+        "C3.2 (R3)",
+        "C5.2 (C1)",
+        "P6.1 (NC)",
+        "U2.2 (GND)",
+        "R8.1 (Terminal)",
+        "U5.2 (Input)",
+        "U5.5 (NC)",
+        "D4.2 (CATHODE)",
+        "S4.2 (2)",
+        "C6.2 (Vout)",
+        "R10.1 (A)",
+        "Fuse.1 (A)",
+        "Fuse.2 (B)"
+      ],
+      "traceSegments": 16,
+      "vias": 0
+    },
+    {
+      "name": "NET_002",
+      "color": "#F59E0B",
+      "connections": [],
+      "traceSegments": 47,
+      "vias": 101
+    },
+    {
+      "name": "NET_003",
+      "color": "#10B981",
+      "connections": [],
+      "traceSegments": 0,
+      "vias": 4
+    }
+  ]
+}
