@@ -1,0 +1,4880 @@
+{
+  "version": 2,
+  "project": "Custom PCB Rev 1.0",
+  "exportedAt": "2026-12-13T05:03:25.508Z",
+  "boardWidth": 3510,
+  "boardHeight": 2160,
+  "components": [
+    {
+      "id": "comp_1797136986502_7_rkll",
+      "designator": "R13",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R13",
+      "datasheetSummary": "2-pin axial through-hole resistor footprint labeled R13.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 172,
+        "y": 572,
+        "width": 164,
+        "height": 420
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986502_7_rkll_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 221,
+          "y": 618.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986502_7_rkll_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_002",
+          "x": 219.7,
+          "y": 944.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986502_8_e6xm",
+      "designator": "R12",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R12",
+      "datasheetSummary": "2-pin axial through-hole resistor footprint labeled R12.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 333,
+        "y": 573,
+        "width": 169,
+        "height": 421
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986502_8_e6xm_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 382.2,
+          "y": 619.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986502_8_e6xm_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_003",
+          "x": 382.2,
+          "y": 944.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_9_hrzm",
+      "designator": "R10",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R10",
+      "datasheetSummary": "2-pin through-hole axial resistor footprint labeled R10 on top silkscreen.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 497,
+        "y": 574,
+        "width": 166,
+        "height": 420
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_9_hrzm_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 544.7,
+          "y": 618.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_9_hrzm_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_006",
+          "x": 546,
+          "y": 944.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_10_jgsg",
+      "designator": "R11",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R11",
+      "datasheetSummary": "2-pin through-hole axial resistor footprint labeled R11 on top silkscreen.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 660,
+        "y": 574,
+        "width": 164,
+        "height": 420
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_10_jgsg_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 708.5,
+          "y": 618.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_10_jgsg_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_005",
+          "x": 709.8,
+          "y": 944.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_12_xy0s",
+      "designator": "C4",
+      "partNumber": "Ceramic Disc Capacitor",
+      "package": "Ceramic-Disc",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "C4",
+      "datasheetSummary": "2-pin through-hole non-polarized capacitor footprint labeled C4 on top silkscreen.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 1970,
+        "y": 542,
+        "width": 96,
+        "height": 258
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_12_xy0s_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 2017.6,
+          "y": 588.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_12_xy0s_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_013",
+          "x": 2017.6,
+          "y": 752.5,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_13_wiej",
+      "designator": "R5",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R5",
+      "datasheetSummary": "2-pin through-hole axial resistor footprint labeled R5 near header P4.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 2395,
+        "y": 509,
+        "width": 417,
+        "height": 102
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_13_wiej_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_014",
+          "x": 2440.1,
+          "y": 556.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_13_wiej_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_022",
+          "x": 2766.1,
+          "y": 555.5,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_14_iel4",
+      "designator": "R7",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R7",
+      "datasheetSummary": "2-pin through-hole axial resistor footprint labeled R7 near header P3.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 2824,
+        "y": 513,
+        "width": 426,
+        "height": 100
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_14_iel4_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_023",
+          "x": 2870.1,
+          "y": 559.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_14_iel4_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 3201.9,
+          "y": 564,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999937_16_9eu0",
+      "designator": "R6",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R6",
+      "datasheetSummary": "2-pin through-hole axial resistor footprint labeled R6 on top silkscreen.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 2280,
+        "y": 738,
+        "width": 423,
+        "height": 98
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999937_16_9eu0_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_014",
+          "x": 2327,
+          "y": 785,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999937_16_9eu0_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_023",
+          "x": 2655.9,
+          "y": 786.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_29_baws",
+      "designator": "R3",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R3",
+      "datasheetSummary": "2-pin axial through-hole resistor R3.",
+      "confidence": 0.99,
+      "bbox": {
+        "x": 2237,
+        "y": 1493,
+        "width": 413,
+        "height": 101
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_29_baws_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_020",
+          "x": 2284.1,
+          "y": 1540.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_29_baws_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_021",
+          "x": 2606,
+          "y": 1536.5,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986501_5_z5e6",
+      "designator": "P4",
+      "partNumber": "2-Pin Sensor/Signal Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P4 AI+ AI-",
+      "datasheetSummary": "2-pin through-hole header/terminal footprint labeled P4 with AI+ and AI- differential input connections.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2428,
+        "y": 114,
+        "width": 359,
+        "height": 286
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986501_5_z5e6_p_1",
+          "pinNumber": "1",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": null,
+          "x": 2524.6,
+          "y": 253.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_5_z5e6_p_2",
+          "pinNumber": "2",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": "NET_013",
+          "x": 2687.1,
+          "y": 254.7,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999937_15_n7iy",
+      "designator": "D4",
+      "partNumber": "Axial Through-Hole Diode",
+      "package": "DO-41",
+      "category": "diode",
+      "side": "top",
+      "topMarking": "D4",
+      "datasheetSummary": "2-pin through-hole axial diode footprint labeled D4 on top silkscreen.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2057,
+        "y": 757,
+        "width": 187,
+        "height": 441
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999937_15_n7iy_p_1",
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": null,
+          "x": 2180.9,
+          "y": 802.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999937_15_n7iy_p_2",
+          "pinNumber": "2",
+          "pinName": "K",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 2185.3,
+          "y": 1147.6,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_19_20bp",
+      "designator": "R4",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R4",
+      "datasheetSummary": "2-pin axial through-hole resistor footprint.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2267,
+        "y": 882,
+        "width": 161,
+        "height": 418
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_19_20bp_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_014",
+          "x": 2314,
+          "y": 927.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_19_20bp_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_020",
+          "x": 2314.6,
+          "y": 1254.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_20_fkc2",
+      "designator": "U1",
+      "partNumber": "8-Pin DIP IC",
+      "package": "DIP-8",
+      "category": "ic",
+      "side": "top",
+      "topMarking": "U1",
+      "datasheetSummary": "8-pin dual in-line package integrated circuit footprint with pin 1 orientation notch.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2499,
+        "y": 910,
+        "width": 426,
+        "height": 347
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_20_fkc2_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 2615.6,
+          "y": 956.5,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_023",
+          "x": 2700.1,
+          "y": 956.5,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_3",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": "NET_020",
+          "x": 2616.9,
+          "y": 1206.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_4",
+          "pinNumber": "4",
+          "pinName": "4",
+          "pinType": "passive",
+          "net": "NET_021",
+          "x": 2711.8,
+          "y": 1207.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_5",
+          "pinNumber": "5",
+          "pinName": "5",
+          "pinType": "passive",
+          "net": null,
+          "x": 2879.5,
+          "y": 1213.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_6",
+          "pinNumber": "6",
+          "pinName": "6",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 2785.9,
+          "y": 1208.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_7",
+          "pinNumber": "7",
+          "pinName": "7",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 2866.5,
+          "y": 959.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_20_fkc2_p_8",
+          "pinNumber": "8",
+          "pinName": "8",
+          "pinType": "passive",
+          "net": "NET_022",
+          "x": 2783.3,
+          "y": 957.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_21_pucu",
+      "designator": "S4",
+      "partNumber": "CdS Photoresistor",
+      "package": "LDR-5mm",
+      "category": "other",
+      "side": "top",
+      "topMarking": "S4 PHOTO RESISTOR",
+      "datasheetSummary": "2-pin through-hole light-dependent CdS photoresistor footprint.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 647,
+        "y": 1066,
+        "width": 320,
+        "height": 156
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_21_pucu_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_005",
+          "x": 722.8,
+          "y": 1139.8,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_21_pucu_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 890.5,
+          "y": 1141.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_24_gg9m",
+      "designator": "R8",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R8",
+      "datasheetSummary": "2-pin axial through-hole resistor footprint.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 1971,
+        "y": 1000,
+        "width": 98,
+        "height": 425
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_24_gg9m_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_013",
+          "x": 2018.9,
+          "y": 1046.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_24_gg9m_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_019",
+          "x": 2020.2,
+          "y": 1376.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_25_jafo",
+      "designator": "C3",
+      "partNumber": "Ceramic Disc Capacitor",
+      "package": "Ceramic-Disc",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "C3",
+      "datasheetSummary": "2-pin through-hole non-polarized ceramic disc capacitor C3.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2101,
+        "y": 1244,
+        "width": 105,
+        "height": 257
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_25_jafo_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 2151.5,
+          "y": 1294.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_25_jafo_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 2154.1,
+          "y": 1449.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_26_omwl",
+      "designator": "C1",
+      "partNumber": "Ceramic Disc Capacitor",
+      "package": "Ceramic-Disc",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "C1",
+      "datasheetSummary": "2-pin through-hole non-polarized ceramic disc capacitor C1.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2370,
+        "y": 1294,
+        "width": 242,
+        "height": 99
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_26_omwl_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_020",
+          "x": 2415.6,
+          "y": 1339.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_26_omwl_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_021",
+          "x": 2569.5,
+          "y": 1342.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_27_zx7l",
+      "designator": "C5",
+      "partNumber": "Ceramic Disc Capacitor",
+      "package": "Ceramic-Disc",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "C5",
+      "datasheetSummary": "2-pin through-hole non-polarized ceramic disc capacitor C5.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 3007,
+        "y": 1262,
+        "width": 258,
+        "height": 100
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_27_zx7l_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 3055.7,
+          "y": 1311,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_27_zx7l_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 3217.1,
+          "y": 1314,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_32_1unc",
+      "designator": "R3_1",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R3_1",
+      "datasheetSummary": "2-pin axial through-hole resistor R3_1.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2568,
+        "y": 1716,
+        "width": 425,
+        "height": 100
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_32_1unc_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_021",
+          "x": 2616.9,
+          "y": 1766.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_32_1unc_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_016",
+          "x": 2947.1,
+          "y": 1762.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060783_34_teby",
+      "designator": "P6",
+      "partNumber": "3-Pin QTI Sensor Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P6 QTI",
+      "datasheetSummary": "3-pin through-hole header P6 labeled QTI for connecting a QTI optical reflectance sensor.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 1244,
+        "y": 1833,
+        "width": 273,
+        "height": 120
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060783_34_teby_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 1303.9,
+          "y": 1892.3,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_34_teby_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_008",
+          "x": 1380.6,
+          "y": 1901.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_34_teby_p_3",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": null,
+          "x": 1463.8,
+          "y": 1900.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060783_38_5y6w",
+      "designator": "P1",
+      "partNumber": "3-Pin Piezo Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P1 PIEZO",
+      "datasheetSummary": "3-pin through-hole header P1 labeled PIEZO for connecting a piezoelectric speaker or transducer.",
+      "confidence": 0.98,
+      "bbox": {
+        "x": 2640,
+        "y": 1848,
+        "width": 284,
+        "height": 118
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060783_38_5y6w_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 2698.8,
+          "y": 1906.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_38_5y6w_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": null,
+          "x": 2784.6,
+          "y": 1907.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_38_5y6w_p_3",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": "NET_016",
+          "x": 2869.1,
+          "y": 1907.9,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986500_1_oii6",
+      "designator": "P11",
+      "partNumber": "3-Pin Sensor/Signal Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P11 AGND AI+ AI-",
+      "datasheetSummary": "3-pin through-hole header/terminal footprint labeled P11 with AGND, AI+, and AI- analog input connections.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 47,
+        "y": 112,
+        "width": 515,
+        "height": 283
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986500_1_oii6_p_1",
+          "pinNumber": "1",
+          "pinName": "AGND",
+          "pinType": "power_in",
+          "net": "NET_002",
+          "x": 144.3,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986500_1_oii6_p_2",
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": "NET_002",
+          "x": 302.9,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986500_1_oii6_p_3",
+          "pinNumber": "3",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": "NET_004",
+          "x": 465.4,
+          "y": 252.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986501_2_oxbg",
+      "designator": "P9",
+      "partNumber": "3-Pin Sensor/Signal Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P9 AI- AI+ P0",
+      "datasheetSummary": "3-pin through-hole header/terminal footprint labeled P9 with AI-, AI+, and P0 connections.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 598,
+        "y": 112,
+        "width": 517,
+        "height": 283
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986501_2_oxbg_p_1",
+          "pinNumber": "1",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null,
+          "x": 694.2,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_2_oxbg_p_2",
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": "NET_005",
+          "x": 855.4,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_2_oxbg_p_3",
+          "pinNumber": "3",
+          "pinName": "P0",
+          "pinType": "bidirectional",
+          "net": "NET_007",
+          "x": 1019.2,
+          "y": 252.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986501_4_h4yl",
+      "designator": "P5",
+      "partNumber": "3-Pin Sensor/Signal Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P5 AGND AI+ AI-",
+      "datasheetSummary": "3-pin through-hole header/terminal footprint labeled P5 with AGND, AI+, and AI- analog input connections.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 1872,
+        "y": 117,
+        "width": 520,
+        "height": 281
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986501_4_h4yl_p_1",
+          "pinNumber": "1",
+          "pinName": "AGND",
+          "pinType": "power_in",
+          "net": null,
+          "x": 1968.2,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_4_h4yl_p_2",
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": "NET_011",
+          "x": 2130.7,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_4_h4yl_p_3",
+          "pinNumber": "3",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": "NET_012",
+          "x": 2294.5,
+          "y": 253.4,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035739_17_a0gc",
+      "designator": "C7",
+      "partNumber": "Ceramic Disc Capacitor",
+      "package": "Ceramic-Disc",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "C7",
+      "datasheetSummary": "2-pin through-hole non-polarized ceramic disc capacitor footprint.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 2707,
+        "y": 696,
+        "width": 259,
+        "height": 97
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035739_17_a0gc_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_023",
+          "x": 2753.4,
+          "y": 744.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035739_17_a0gc_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_022",
+          "x": 2917.4,
+          "y": 744.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_23_170m",
+      "designator": "TILT SENSOR",
+      "partNumber": "Tilt Ball Switch",
+      "package": "SW-TILT",
+      "category": "other",
+      "side": "top",
+      "topMarking": "TILT SENSOR",
+      "datasheetSummary": "6-pin through-hole tilt sensor footprint with pin 1 marked + and top orientation notch.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 1515,
+        "y": 1006,
+        "width": 353,
+        "height": 309
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_23_170m_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_011",
+          "x": 1567.8,
+          "y": 1059.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_23_170m_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 1567.8,
+          "y": 1143.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_23_170m_p_3",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": null,
+          "x": 1567.8,
+          "y": 1226.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_23_170m_p_4",
+          "pinNumber": "4",
+          "pinName": "4",
+          "pinType": "passive",
+          "net": null,
+          "x": 1817.4,
+          "y": 1226.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_23_170m_p_5",
+          "pinNumber": "5",
+          "pinName": "5",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 1816.1,
+          "y": 1143.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_23_170m_p_6",
+          "pinNumber": "6",
+          "pinName": "6",
+          "pinType": "passive",
+          "net": "NET_012",
+          "x": 1816.1,
+          "y": 1059.2,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_31_y6o4",
+      "designator": "P8",
+      "partNumber": "2-Pin LED Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P8 LED A C",
+      "datasheetSummary": "2-pin through-hole LED connector header P8 with Anode (A) and Cathode (C) pins.",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 642,
+        "y": 1752,
+        "width": 426,
+        "height": 291
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_31_y6o4_p_1",
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": "NET_006",
+          "x": 742.3,
+          "y": 1892.3,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_31_y6o4_p_2",
+          "pinNumber": "2",
+          "pinName": "C",
+          "pinType": "passive",
+          "net": "NET_007",
+          "x": 904.8,
+          "y": 1897.5,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060783_35_whp7",
+      "designator": "U2",
+      "partNumber": "LM34 Temperature Sensor",
+      "package": "TO-92",
+      "category": "other",
+      "side": "top",
+      "topMarking": "U2 LM34",
+      "datasheetSummary": "Precision Fahrenheit temperature sensor in a TO-92 package labeled U2 LM34 (2 of 3 pads highlighted in proposal).",
+      "confidence": 0.97,
+      "bbox": {
+        "x": 1828,
+        "y": 1838,
+        "width": 198,
+        "height": 164
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060783_35_whp7_p_1",
+          "pinNumber": "1",
+          "pinName": "+VS",
+          "pinType": "power_in",
+          "net": null,
+          "x": 1879.8,
+          "y": 1897.5,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_35_whp7_p_2",
+          "pinNumber": "2",
+          "pinName": "VOUT",
+          "pinType": "output",
+          "net": "NET_004",
+          "x": 1973.4,
+          "y": 1897.5,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_35_whp7_p_1797137383757_mrks",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": "NET_019",
+          "x": 1924.2,
+          "y": 1947.8,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986501_3_ywu8",
+      "designator": "P7",
+      "partNumber": "4-Pin Sensor/Signal Header",
+      "package": "HDR-1x4",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P7 AI- AI+ P0 PFI",
+      "datasheetSummary": "4-pin through-hole header/terminal footprint labeled P7 with AI-, AI+, P0, and PFI connections.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 1152,
+        "y": 112,
+        "width": 684,
+        "height": 286
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986501_3_ywu8_p_1",
+          "pinNumber": "1",
+          "pinName": "AI-",
+          "pinType": "input",
+          "net": null,
+          "x": 1248,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_3_ywu8_p_2",
+          "pinNumber": "2",
+          "pinName": "AI+",
+          "pinType": "input",
+          "net": "NET_008",
+          "x": 1411.8,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_3_ywu8_p_3",
+          "pinNumber": "3",
+          "pinName": "P0",
+          "pinType": "bidirectional",
+          "net": "NET_010",
+          "x": 1575.6,
+          "y": 252.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_3_ywu8_p_4",
+          "pinNumber": "4",
+          "pinName": "PFI",
+          "pinType": "bidirectional",
+          "net": "NET_010",
+          "x": 1736.8,
+          "y": 252.1,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_18_xrz5",
+      "designator": "P2",
+      "partNumber": "2-Pin 5V Power Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P2 + 5V -",
+      "datasheetSummary": "2-pin through-hole power input header labeled + 5V -.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 3050,
+        "y": 697,
+        "width": 359,
+        "height": 356
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_18_xrz5_p_1",
+          "pinNumber": "1",
+          "pinName": "5V",
+          "pinType": "power_in",
+          "net": null,
+          "x": 3259.1,
+          "y": 790.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_18_xrz5_p_2",
+          "pinNumber": "2",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": "NET_004",
+          "x": 3265.6,
+          "y": 953.9,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137035740_22_9i07",
+      "designator": "R9",
+      "partNumber": "Axial Through-Hole Resistor",
+      "package": "Axial-0.4",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "R9",
+      "datasheetSummary": "2-pin axial through-hole resistor footprint.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 1323,
+        "y": 1091,
+        "width": 118,
+        "height": 435
+      },
+      "pins": [
+        {
+          "id": "comp_1797137035740_22_9i07_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 1380.6,
+          "y": 1142.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137035740_22_9i07_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_009",
+          "x": 1381.9,
+          "y": 1467.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_30_22aw",
+      "designator": "P10",
+      "partNumber": "6V Power Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P10 6V",
+      "datasheetSummary": "2-pin through-hole power connector header P10 labeled 6V.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 117,
+        "y": 1752,
+        "width": 426,
+        "height": 291
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_30_22aw_p_1",
+          "pinNumber": "1",
+          "pinName": "6V",
+          "pinType": "power_in",
+          "net": "NET_002",
+          "x": 214.4,
+          "y": 1894.4,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_30_22aw_p_2",
+          "pinNumber": "2",
+          "pinName": "GND",
+          "pinType": "power_in",
+          "net": "NET_003",
+          "x": 378.3,
+          "y": 1892.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060783_36_kt5g",
+      "designator": "D1",
+      "partNumber": "Axial Through-Hole Diode",
+      "package": "DO-41",
+      "category": "diode",
+      "side": "top",
+      "topMarking": "D1",
+      "datasheetSummary": "2-pin axial through-hole diode D1 with cathode band on the left pad.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 2129,
+        "y": 1846,
+        "width": 452,
+        "height": 119
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060783_36_kt5g_p_1",
+          "pinNumber": "1",
+          "pinName": "K",
+          "pinType": "passive",
+          "net": "NET_018",
+          "x": 2185.3,
+          "y": 1904,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_36_kt5g_p_2",
+          "pinNumber": "2",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 2522,
+          "y": 1905.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060783_37_upf3",
+      "designator": "D2",
+      "partNumber": "Axial Through-Hole Diode",
+      "package": "DO-41",
+      "category": "diode",
+      "side": "top",
+      "topMarking": "D2",
+      "datasheetSummary": "2-pin axial through-hole diode D2 with cathode band on the right pad.",
+      "confidence": 0.96,
+      "bbox": {
+        "x": 2136,
+        "y": 1981,
+        "width": 439,
+        "height": 114
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060783_37_upf3_p_1",
+          "pinNumber": "1",
+          "pinName": "A",
+          "pinType": "passive",
+          "net": "NET_018",
+          "x": 2185.3,
+          "y": 2033.9,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060783_37_upf3_p_2",
+          "pinNumber": "2",
+          "pinName": "K",
+          "pinType": "passive",
+          "net": "NET_016",
+          "x": 2520.7,
+          "y": 2036.5,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136986501_6_gqii",
+      "designator": "P3",
+      "partNumber": "3-Pin Sensor/Signal Header",
+      "package": "HDR-1x3",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "P3 2.5",
+      "datasheetSummary": "3-pin through-hole header/terminal footprint labeled P3 with a 2.5V reference/supply marking on pin 1.",
+      "confidence": 0.95,
+      "bbox": {
+        "x": 2805,
+        "y": 117,
+        "width": 523,
+        "height": 286
+      },
+      "pins": [
+        {
+          "id": "comp_1797136986501_6_gqii_p_1",
+          "pinNumber": "1",
+          "pinName": "2.5V",
+          "pinType": "power_out",
+          "net": "NET_017",
+          "x": 2901.6,
+          "y": 254.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_6_gqii_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": null,
+          "x": 3066.7,
+          "y": 256,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136986501_6_gqii_p_3",
+          "pinNumber": "3",
+          "pinName": "3",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 3230.5,
+          "y": 256,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797136999936_11_pmnv",
+      "designator": "H2",
+      "partNumber": "2-Pin Through-Hole Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "H2",
+      "datasheetSummary": "2-pin single-row through-hole header or jumper footprint labeled H2.",
+      "confidence": 0.95,
+      "bbox": {
+        "x": 1365,
+        "y": 604,
+        "width": 176,
+        "height": 96
+      },
+      "pins": [
+        {
+          "id": "comp_1797136999936_11_pmnv_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_008",
+          "x": 1411.8,
+          "y": 651.1,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797136999936_11_pmnv_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_010",
+          "x": 1492.4,
+          "y": 652.4,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137045571_28_m7y3",
+      "designator": "JW1",
+      "partNumber": "2-Pin Jumper Header",
+      "package": "HDR-1x2",
+      "category": "connector",
+      "side": "top",
+      "topMarking": "JW1",
+      "datasheetSummary": "2-pin through-hole jumper / header footprint JW1.",
+      "confidence": 0.94,
+      "bbox": {
+        "x": 1160,
+        "y": 1416,
+        "width": 188,
+        "height": 108
+      },
+      "pins": [
+        {
+          "id": "comp_1797137045571_28_m7y3_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_008",
+          "x": 1211.6,
+          "y": 1467.3,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137045571_28_m7y3_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_009",
+          "x": 1294.8,
+          "y": 1471.2,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137060782_33_xohy",
+      "designator": "FUSE",
+      "partNumber": "FUSE",
+      "package": "FUSE",
+      "category": "other",
+      "side": "top",
+      "topMarking": "~",
+      "datasheetSummary": "2-pin light-dependent CdS photoresistor footprint indicated by the wavy silkscreen symbol.",
+      "confidence": 0.85,
+      "bbox": {
+        "x": 3276,
+        "y": 1202.6,
+        "width": 226,
+        "height": 899.4
+      },
+      "pins": [
+        {
+          "id": "comp_1797137060782_33_xohy_p_1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 3389.2,
+          "y": 1797.6,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137060782_33_xohy_p_2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 3389.7,
+          "y": 1959.4,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137190147_mfkb9",
+      "designator": "C2",
+      "partNumber": "Unpopulated (Non-polarized Capacitor)",
+      "package": "Radial-2P THT",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "",
+      "datasheetSummary": "Unpopulated 2-pin through-hole non-polarized capacitor footprint indicated by the parallel-plate capacitor silkscreen symbol.",
+      "confidence": 0.92,
+      "bbox": {
+        "x": 2390.6,
+        "y": 829.1,
+        "width": 103.7,
+        "height": 247.2
+      },
+      "pins": [
+        {
+          "id": "comp_1797137190147_mfkb9_p1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_014",
+          "x": 2445.6,
+          "y": 868.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137190147_mfkb9_p2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": null,
+          "x": 2445.6,
+          "y": 1033.6,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137285545_z932z",
+      "designator": "R2",
+      "partNumber": "Unpopulated Axial Resistor (DNP) ",
+      "package": "AXIAL-TH",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "",
+      "datasheetSummary": "Unpopulated through-hole axial resistor footprint. No component is currently installed on the PCB pads.",
+      "confidence": 0.85,
+      "bbox": {
+        "x": 3050.281130593249,
+        "y": 1594.2316480012278,
+        "width": 99.65665512821442,
+        "height": 426.1181115827096
+      },
+      "pins": [
+        {
+          "id": "comp_1797137285545_z932z_p1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": null,
+          "x": 3099,
+          "y": 1641.2,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137285545_z932z_p2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 3100.1,
+          "y": 1973.3,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137333363_kl0mh",
+      "designator": "R1",
+      "partNumber": "DNP (Unpopulated Axial Resistor)",
+      "package": "Axial-TH",
+      "category": "resistor",
+      "side": "top",
+      "topMarking": "",
+      "datasheetSummary": "Unpopulated through-hole axial resistor footprint (DNP / Do Not Populate). Designed for a standard 2-pin axial leaded resistor.",
+      "confidence": 0.85,
+      "bbox": {
+        "x": 3148.906152661089,
+        "y": 1595.6620827890636,
+        "width": 98.90873629346652,
+        "height": 424.6625090860791
+      },
+      "pins": [
+        {
+          "id": "comp_1797137333363_kl0mh_p1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 3200.6,
+          "y": 1641.3,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137333363_kl0mh_p2",
+          "pinNumber": "2",
+          "pinName": "2",
+          "pinType": "passive",
+          "net": "NET_017",
+          "x": 3203.7,
+          "y": 1975.2,
+          "isThroughHole": true
+        }
+      ]
+    },
+    {
+      "id": "comp_1797137438637_9tjnx",
+      "designator": "C6",
+      "partNumber": "Unpopulated Polarized Capacitor (DNP)",
+      "package": "Radial Electrolytic TH",
+      "category": "capacitor",
+      "side": "top",
+      "topMarking": "",
+      "datasheetSummary": "Unpopulated through-hole radial polarized electrolytic capacitor footprint with positive (+) silkscreen polarity indicator on the right pad, typically used for bulk power supply decoupling or filtering.",
+      "confidence": 0.92,
+      "bbox": {
+        "x": 3022.5,
+        "y": 1083.1,
+        "width": 229.7,
+        "height": 164.1
+      },
+      "pins": [
+        {
+          "id": "comp_1797137438637_9tjnx_p1",
+          "pinNumber": "1",
+          "pinName": "ANODE (+)",
+          "pinType": "passive",
+          "net": null,
+          "x": 3055,
+          "y": 1169.7,
+          "isThroughHole": true
+        },
+        {
+          "id": "comp_1797137438637_9tjnx_p2",
+          "pinNumber": "2",
+          "pinName": "CATHODE (-)",
+          "pinType": "passive",
+          "net": "NET_004",
+          "x": 3221.5,
+          "y": 1171.2,
+          "isThroughHole": true
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "id": "net_cv_1797137065563_4",
+      "name": "NET_004",
+      "color": "#F43F5E",
+      "visible": true,
+      "description": "Extracted TOP copper net (2 segments, 3 pads)",
+      "connections": [
+        "D4.2 (K)",
+        "U1.1 (1)",
+        "S4.2 (2)",
+        "C3.2 (2)",
+        "C5.2 (2)",
+        "P6.1 (1)",
+        "TILT SENSOR.2 (2)",
+        "TILT SENSOR.5 (5)",
+        "U2.2 (VOUT)",
+        "P2.2 (GND)",
+        "R9.1 (1)",
+        "FUSE.1 (1)",
+        "FUSE.2 (2)",
+        "R1.1 (1)",
+        "C6.2 (CATHODE (-))"
+      ],
+      "traceSegments": 18,
+      "vias": 17
+    },
+    {
+      "id": "net_1797137699966_18qy",
+      "name": "NET_002",
+      "color": "#F59E0B",
+      "visible": true,
+      "connections": [
+        "R13.2 (2)",
+        "P11.1 (AGND)",
+        "P11.2 (AI+)",
+        "P10.1 (6V)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    },
+    {
+      "id": "net_1797137707778_db1z",
+      "name": "NET_003",
+      "color": "#10B981",
+      "visible": true,
+      "connections": [
+        "R12.2 (2)",
+        "P10.2 (GND)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137715912_d6vv",
+      "name": "NET_004",
+      "color": "#F43F5E",
+      "visible": true,
+      "connections": [
+        "R13.1 (1)",
+        "R12.1 (1)",
+        "P11.3 (AI-)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137723374_y9hr",
+      "name": "NET_005",
+      "color": "#8B5CF6",
+      "visible": true,
+      "connections": [
+        "R11.2 (2)",
+        "S4.1 (1)",
+        "P9.2 (AI+)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137729845_7uqg",
+      "name": "NET_006",
+      "color": "#3B82F6",
+      "visible": true,
+      "connections": [
+        "R10.2 (2)",
+        "P8.1 (A)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137737007_k2xk",
+      "name": "NET_007",
+      "color": "#EC4899",
+      "visible": true,
+      "connections": [
+        "P9.3 (P0)",
+        "P8.2 (C)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137742245_9vya",
+      "name": "NET_008",
+      "color": "#84CC16",
+      "visible": true,
+      "connections": [
+        "P6.2 (2)",
+        "P7.2 (AI+)",
+        "H2.1 (1)",
+        "JW1.1 (1)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    },
+    {
+      "id": "net_1797137755553_g0qc",
+      "name": "NET_009",
+      "color": "#F97316",
+      "visible": true,
+      "connections": [
+        "R9.2 (2)",
+        "JW1.2 (2)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137761190_igr5",
+      "name": "NET_010",
+      "color": "#14B8A6",
+      "visible": true,
+      "connections": [
+        "P7.3 (P0)",
+        "P7.4 (PFI)",
+        "H2.2 (2)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137773640_qrgf",
+      "name": "NET_011",
+      "color": "#06B6D4",
+      "visible": true,
+      "connections": [
+        "P5.2 (AI+)",
+        "TILT SENSOR.1 (1)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137782458_1ndu",
+      "name": "NET_012",
+      "color": "#F59E0B",
+      "visible": true,
+      "connections": [
+        "P5.3 (AI-)",
+        "TILT SENSOR.6 (6)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137790357_6pvm",
+      "name": "NET_013",
+      "color": "#10B981",
+      "visible": true,
+      "connections": [
+        "C4.2 (2)",
+        "P4.2 (AI-)",
+        "R8.1 (1)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137809892_wy2k",
+      "name": "NET_014",
+      "color": "#F43F5E",
+      "visible": true,
+      "connections": [
+        "R5.1 (1)",
+        "R6.1 (1)",
+        "R4.1 (1)",
+        "C2.1 (1)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    },
+    {
+      "id": "net_1797137911405_owh3",
+      "name": "NET_016",
+      "color": "#3B82F6",
+      "visible": true,
+      "connections": [
+        "R3_1.2 (2)",
+        "P1.3 (3)",
+        "D2.2 (K)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137916879_md0b",
+      "name": "NET_017",
+      "color": "#EC4899",
+      "visible": true,
+      "connections": [
+        "U1.6 (6)",
+        "U1.7 (7)",
+        "P1.1 (1)",
+        "D1.2 (A)",
+        "P3.1 (2.5V)",
+        "R2.2 (2)",
+        "R1.2 (2)"
+      ],
+      "traceSegments": 6,
+      "vias": 7
+    },
+    {
+      "id": "net_1797137941240_bc77",
+      "name": "NET_017",
+      "color": "#EC4899",
+      "visible": true,
+      "connections": [
+        "R7.2 (2)",
+        "P3.3 (3)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137945237_wpdc",
+      "name": "NET_018",
+      "color": "#84CC16",
+      "visible": true,
+      "connections": [
+        "D1.1 (K)",
+        "D2.1 (A)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137951259_13ey",
+      "name": "NET_019",
+      "color": "#F97316",
+      "visible": true,
+      "connections": [
+        "R8.2 (2)",
+        "U2.3 (3)"
+      ],
+      "traceSegments": 1,
+      "vias": 2
+    },
+    {
+      "id": "net_1797137954812_bjcd",
+      "name": "NET_020",
+      "color": "#14B8A6",
+      "visible": true,
+      "connections": [
+        "R3.1 (1)",
+        "R4.2 (2)",
+        "U1.3 (3)",
+        "C1.1 (1)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    },
+    {
+      "id": "net_1797137973109_00fy",
+      "name": "NET_021",
+      "color": "#06B6D4",
+      "visible": true,
+      "connections": [
+        "R3.2 (2)",
+        "U1.4 (4)",
+        "C1.2 (2)",
+        "R3_1.1 (1)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    },
+    {
+      "id": "net_1797137983534_jrog",
+      "name": "NET_022",
+      "color": "#F59E0B",
+      "visible": true,
+      "connections": [
+        "R5.2 (2)",
+        "U1.8 (8)",
+        "C7.2 (2)"
+      ],
+      "traceSegments": 2,
+      "vias": 3
+    },
+    {
+      "id": "net_1797137991473_k8at",
+      "name": "NET_023",
+      "color": "#10B981",
+      "visible": true,
+      "connections": [
+        "R7.1 (1)",
+        "R6.2 (2)",
+        "U1.2 (2)",
+        "C7.1 (1)"
+      ],
+      "traceSegments": 3,
+      "vias": 4
+    }
+  ],
+  "traces": [
+    {
+      "id": "tr_cv_1797137065563_1_3",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 1622.4,
+          "y": 1143.6823104693142
+        },
+        {
+          "x": 1816.1000000000001,
+          "y": 1143.6823104693142
+        }
+      ]
+    },
+    {
+      "id": "tr_cv_1797137065563_1_4",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 2185.3,
+          "y": 1147.5812274368232
+        },
+        {
+          "x": 1816.1000000000001,
+          "y": 1143.6823104693142
+        }
+      ]
+    },
+    {
+      "id": "tr_cv_1797137065563_3_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 2428.4,
+          "y": 1146.2815884476536
+        },
+        {
+          "x": 2615.6,
+          "y": 956.5342960288809
+        }
+      ]
+    },
+    {
+      "id": "tr_cv_1797137065563_4_0",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 1567.8,
+          "y": 1143.6823104693142
+        },
+        {
+          "x": 1380.6000000000001,
+          "y": 1142.3826714801444
+        }
+      ]
+    },
+    {
+      "id": "tr_cv_1797137065563_5_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 3389.225645933014,
+          "y": 1797.6382636933654
+        },
+        {
+          "x": 3389.733950617284,
+          "y": 1959.4090118999866
+        }
+      ]
+    },
+    {
+      "id": "tr_cv_1797137065563_6_0",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 3.5,
+      "points": [
+        {
+          "x": 1973.4,
+          "y": 1897.4729241877258
+        },
+        {
+          "x": 2154.1,
+          "y": 1716.772924187726
+        },
+        {
+          "x": 2154.1,
+          "y": 1449.0974729241877
+        }
+      ]
+    },
+    {
+      "id": "tr_1797137100701_jqlr",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1567.8,
+          "y": 1143.7
+        },
+        {
+          "x": 1816.1,
+          "y": 1143.7
+        }
+      ],
+      "startPinId": "comp_1797137035740_23_170m_p_2",
+      "endPinId": "comp_1797137035740_23_170m_p_5"
+    },
+    {
+      "id": "tr_1797137125171_w4ay",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2185.3,
+          "y": 1147.6
+        },
+        {
+          "x": 2218.642778798756,
+          "y": 1173.5537678487824
+        },
+        {
+          "x": 2220.7000323635702,
+          "y": 1335.0481726867156
+        },
+        {
+          "x": 2154.8679182895085,
+          "y": 1412.195181367257
+        },
+        {
+          "x": 2154.1,
+          "y": 1449.1
+        }
+      ],
+      "startPinId": "comp_1797136999937_15_n7iy_p_2",
+      "endPinId": "comp_1797137045571_25_jafo_p_2"
+    },
+    {
+      "id": "tr_1797137134121_rm40",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2185.3,
+          "y": 1147.6
+        },
+        {
+          "x": 2427.405901552632,
+          "y": 1148.4784762259942
+        },
+        {
+          "x": 2615.6,
+          "y": 956.5
+        }
+      ],
+      "startPinId": "comp_1797136999937_15_n7iy_p_2",
+      "endPinId": "comp_1797137035740_20_fkc2_p_1"
+    },
+    {
+      "id": "tr_1797137539453_empr",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3200.6,
+          "y": 1641.3
+        },
+        {
+          "x": 3237.1325451030675,
+          "y": 1639.9797550903409
+        },
+        {
+          "x": 3389.2,
+          "y": 1797.6
+        }
+      ],
+      "startPinId": "comp_1797137333363_kl0mh_p1",
+      "endPinId": "comp_1797137060782_33_xohy_p_1"
+    },
+    {
+      "id": "tr_1797137552272_3let",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2615.6,
+          "y": 956.5
+        },
+        {
+          "x": 2616.484135514059,
+          "y": 915.1748759131614
+        },
+        {
+          "x": 2654.956908467315,
+          "y": 872.3052146223906
+        },
+        {
+          "x": 2925.365541224484,
+          "y": 869.0075483692544
+        },
+        {
+          "x": 3221.5,
+          "y": 1171.2
+        }
+      ],
+      "startPinId": "comp_1797137035740_20_fkc2_p_1",
+      "endPinId": "comp_1797137438637_9tjnx_p2"
+    },
+    {
+      "id": "tr_1797137554046_jpru",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3221.5,
+          "y": 1171.2
+        },
+        {
+          "x": 3217.1,
+          "y": 1314
+        }
+      ],
+      "startPinId": "comp_1797137438637_9tjnx_p2",
+      "endPinId": "comp_1797137045571_27_zx7l_p_2"
+    },
+    {
+      "id": "tr_1797137559814_g5v4",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3217.1,
+          "y": 1314
+        },
+        {
+          "x": 3225.8949333997334,
+          "y": 1641.617358606663
+        },
+        {
+          "x": 3200.6,
+          "y": 1641.3
+        }
+      ],
+      "startPinId": "comp_1797137045571_27_zx7l_p_2",
+      "endPinId": "comp_1797137333363_kl0mh_p1"
+    },
+    {
+      "id": "tr_1797137620140_kspa",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 890.5,
+          "y": 1141.1
+        },
+        {
+          "x": 1380.6,
+          "y": 1142.4
+        }
+      ],
+      "startPinId": "comp_1797137035740_21_pucu_p_2",
+      "endPinId": "comp_1797137035740_22_9i07_p_1"
+    },
+    {
+      "id": "tr_1797137629746_dn44",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "top",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1303.9,
+          "y": 1892.3
+        },
+        {
+          "x": 1035.8099316523308,
+          "y": 1628.4985977431693
+        },
+        {
+          "x": 1039.1570225336307,
+          "y": 1142.0547229942501
+        },
+        {
+          "x": 890.5,
+          "y": 1141.1
+        }
+      ],
+      "startPinId": "comp_1797137060783_34_teby_p_1",
+      "endPinId": "comp_1797137035740_21_pucu_p_2"
+    },
+    {
+      "id": "tr_1797137699966_oas3",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 144.3,
+          "y": 252.1
+        },
+        {
+          "x": 90.14989855015777,
+          "y": 309.0602174976496
+        },
+        {
+          "x": 90.14989855015777,
+          "y": 807.5056580036202
+        },
+        {
+          "x": 219.7,
+          "y": 944.8
+        }
+      ],
+      "startPinId": "comp_1797136986500_1_oii6_p_1",
+      "endPinId": "comp_1797136986502_7_rkll_p_2"
+    },
+    {
+      "id": "tr_1797137703878_47tt",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 219.7,
+          "y": 944.8
+        },
+        {
+          "x": 214.4,
+          "y": 1894.4
+        }
+      ],
+      "startPinId": "comp_1797136986502_7_rkll_p_2",
+      "endPinId": "comp_1797137045571_30_22aw_p_1"
+    },
+    {
+      "id": "tr_1797137707778_ewdn",
+      "net": "NET_003",
+      "netId": "net_1797137707778_db1z",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 378.3,
+          "y": 1892.3
+        },
+        {
+          "x": 382.2,
+          "y": 944.8
+        }
+      ],
+      "startPinId": "comp_1797137045571_30_22aw_p_2",
+      "endPinId": "comp_1797136986502_8_e6xm_p_2"
+    },
+    {
+      "id": "tr_1797137711859_sfuc",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 144.3,
+          "y": 252.1
+        },
+        {
+          "x": 302.9,
+          "y": 252.1
+        }
+      ],
+      "startPinId": "comp_1797136986500_1_oii6_p_1",
+      "endPinId": "comp_1797136986500_1_oii6_p_2"
+    },
+    {
+      "id": "tr_1797137715912_0p97",
+      "net": "NET_004",
+      "netId": "net_1797137715912_d6vv",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 465.4,
+          "y": 252.1
+        },
+        {
+          "x": 468.35141412479504,
+          "y": 529.1831490891065
+        },
+        {
+          "x": 382.2,
+          "y": 619.9
+        }
+      ],
+      "startPinId": "comp_1797136986500_1_oii6_p_3",
+      "endPinId": "comp_1797136986502_8_e6xm_p_1"
+    },
+    {
+      "id": "tr_1797137717570_8bn2",
+      "net": "NET_004",
+      "netId": "net_1797137715912_d6vv",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 382.2,
+          "y": 619.9
+        },
+        {
+          "x": 221,
+          "y": 618.6
+        }
+      ],
+      "startPinId": "comp_1797136986502_8_e6xm_p_1",
+      "endPinId": "comp_1797136986502_7_rkll_p_1"
+    },
+    {
+      "id": "tr_1797137723374_0jlv",
+      "net": "NET_005",
+      "netId": "net_1797137723374_y9hr",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 855.4,
+          "y": 252.1
+        },
+        {
+          "x": 868.3459620147224,
+          "y": 797.6697872931153
+        },
+        {
+          "x": 709.8,
+          "y": 944.8
+        }
+      ],
+      "startPinId": "comp_1797136986501_2_oxbg_p_2",
+      "endPinId": "comp_1797136999936_10_jgsg_p_2"
+    },
+    {
+      "id": "tr_1797137724790_m10n",
+      "net": "NET_005",
+      "netId": "net_1797137723374_y9hr",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 709.8,
+          "y": 944.8
+        },
+        {
+          "x": 722.8,
+          "y": 1139.8
+        }
+      ],
+      "startPinId": "comp_1797136999936_10_jgsg_p_2",
+      "endPinId": "comp_1797137035740_21_pucu_p_1"
+    },
+    {
+      "id": "tr_1797137729845_dp5w",
+      "net": "NET_006",
+      "netId": "net_1797137729845_7uqg",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 546,
+          "y": 944.8
+        },
+        {
+          "x": 548.1518826185444,
+          "y": 1700.873759533653
+        },
+        {
+          "x": 742.3,
+          "y": 1892.3
+        }
+      ],
+      "startPinId": "comp_1797136999936_9_hrzm_p_2",
+      "endPinId": "comp_1797137045571_31_y6o4_p_1"
+    },
+    {
+      "id": "tr_1797137737007_kmkw",
+      "net": "NET_007",
+      "netId": "net_1797137737007_k2xk",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1019.2,
+          "y": 252.1
+        },
+        {
+          "x": 1031.1766345647793,
+          "y": 1323.79868148541
+        },
+        {
+          "x": 905.5371076593659,
+          "y": 1455.5669658008435
+        },
+        {
+          "x": 904.8,
+          "y": 1897.5
+        }
+      ],
+      "startPinId": "comp_1797136986501_2_oxbg_p_3",
+      "endPinId": "comp_1797137045571_31_y6o4_p_2"
+    },
+    {
+      "id": "tr_1797137742245_of4f",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1411.8,
+          "y": 252.1
+        },
+        {
+          "x": 1411.8,
+          "y": 651.1
+        }
+      ],
+      "startPinId": "comp_1797136986501_3_ywu8_p_2",
+      "endPinId": "comp_1797136999936_11_pmnv_p_1"
+    },
+    {
+      "id": "tr_1797137746587_vsse",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1411.8,
+          "y": 651.1
+        },
+        {
+          "x": 1222.9070454332993,
+          "y": 859.4519001776501
+        },
+        {
+          "x": 1211.6,
+          "y": 1467.3
+        }
+      ],
+      "startPinId": "comp_1797136999936_11_pmnv_p_1",
+      "endPinId": "comp_1797137045571_28_m7y3_p_1"
+    },
+    {
+      "id": "tr_1797137751578_t5d4",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1211.6,
+          "y": 1467.3
+        },
+        {
+          "x": 1215.9095555682277,
+          "y": 1573.1958664149552
+        },
+        {
+          "x": 1376.8518224648749,
+          "y": 1741.1356231766738
+        },
+        {
+          "x": 1380.6,
+          "y": 1901.4
+        }
+      ],
+      "startPinId": "comp_1797137045571_28_m7y3_p_1",
+      "endPinId": "comp_1797137060783_34_teby_p_2"
+    },
+    {
+      "id": "tr_1797137755553_dyxr",
+      "net": "NET_009",
+      "netId": "net_1797137755553_g0qc",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1294.8,
+          "y": 1471.2
+        },
+        {
+          "x": 1381.9,
+          "y": 1467.3
+        }
+      ],
+      "startPinId": "comp_1797137045571_28_m7y3_p_2",
+      "endPinId": "comp_1797137035740_22_9i07_p_2"
+    },
+    {
+      "id": "tr_1797137761190_de6p",
+      "net": "NET_010",
+      "netId": "net_1797137761190_igr5",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1736.8,
+          "y": 252.1
+        },
+        {
+          "x": 1575.6,
+          "y": 252.1
+        }
+      ],
+      "startPinId": "comp_1797136986501_3_ywu8_p_4",
+      "endPinId": "comp_1797136986501_3_ywu8_p_3"
+    },
+    {
+      "id": "tr_1797137765441_14h6",
+      "net": "NET_010",
+      "netId": "net_1797137761190_igr5",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1575.6,
+          "y": 252.1
+        },
+        {
+          "x": 1589.024381994406,
+          "y": 556.4423035130739
+        },
+        {
+          "x": 1492.4,
+          "y": 652.4
+        }
+      ],
+      "startPinId": "comp_1797136986501_3_ywu8_p_3",
+      "endPinId": "comp_1797136999936_11_pmnv_p_2"
+    },
+    {
+      "id": "tr_1797137773640_asrx",
+      "net": "NET_011",
+      "netId": "net_1797137773640_qrgf",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2130.7,
+          "y": 252.1
+        },
+        {
+          "x": 1733.229750691129,
+          "y": 650.3647522916232
+        },
+        {
+          "x": 1725.006569473991,
+          "y": 901.1717794143337
+        },
+        {
+          "x": 1567.8,
+          "y": 1059.2
+        }
+      ],
+      "startPinId": "comp_1797136986501_4_h4yl_p_2",
+      "endPinId": "comp_1797137035740_23_170m_p_1"
+    },
+    {
+      "id": "tr_1797137782458_0ta2",
+      "net": "NET_012",
+      "netId": "net_1797137782458_1ndu",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2294.5,
+          "y": 253.4
+        },
+        {
+          "x": 2292.406073456517,
+          "y": 432.4504500374647
+        },
+        {
+          "x": 2086.8265430280653,
+          "y": 654.4763429001922
+        },
+        {
+          "x": 1996.3715496395466,
+          "y": 654.4763429001922
+        },
+        {
+          "x": 1819.5731534710785,
+          "y": 839.4979202857984
+        },
+        {
+          "x": 1816.1,
+          "y": 1059.2
+        }
+      ],
+      "startPinId": "comp_1797136986501_4_h4yl_p_3",
+      "endPinId": "comp_1797137035740_23_170m_p_6"
+    },
+    {
+      "id": "tr_1797137790357_22ud",
+      "net": "NET_013",
+      "netId": "net_1797137790357_6pvm",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2687.1,
+          "y": 254.7
+        },
+        {
+          "x": 2515.6259667665,
+          "y": 443.19511117510416
+        },
+        {
+          "x": 2411.843070558491,
+          "y": 443.19511117510416
+        },
+        {
+          "x": 2119.0270419716085,
+          "y": 743.4242037768444
+        },
+        {
+          "x": 2017.6,
+          "y": 752.5
+        }
+      ],
+      "startPinId": "comp_1797136986501_5_z5e6_p_2",
+      "endPinId": "comp_1797136999936_12_xy0s_p_2"
+    },
+    {
+      "id": "tr_1797137792415_108p",
+      "net": "NET_013",
+      "netId": "net_1797137790357_6pvm",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2017.6,
+          "y": 752.5
+        },
+        {
+          "x": 2018.9,
+          "y": 1046.2
+        }
+      ],
+      "startPinId": "comp_1797136999936_12_xy0s_p_2",
+      "endPinId": "comp_1797137035740_24_gg9m_p_1"
+    },
+    {
+      "id": "tr_1797137809892_9ev9",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2314,
+          "y": 927.9
+        },
+        {
+          "x": 2406.969506735235,
+          "y": 833.1006373950213
+        },
+        {
+          "x": 2445.6,
+          "y": 868.7
+        }
+      ],
+      "startPinId": "comp_1797137035740_19_20bp_p_1",
+      "endPinId": "comp_1797137190147_mfkb9_p1"
+    },
+    {
+      "id": "tr_1797137856936_iuj7",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2445.6,
+          "y": 868.7
+        },
+        {
+          "x": 2374.798415294957,
+          "y": 796.5140877168352
+        },
+        {
+          "x": 2327,
+          "y": 785
+        }
+      ],
+      "startPinId": "comp_1797137190147_mfkb9_p1",
+      "endPinId": "comp_1797136999937_16_9eu0_p_1"
+    },
+    {
+      "id": "tr_1797137866257_1rxg",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2327,
+          "y": 785
+        },
+        {
+          "x": 2371.3688798020858,
+          "y": 797.8859019139837
+        },
+        {
+          "x": 2347.362131351987,
+          "y": 791.7127380268155
+        },
+        {
+          "x": 2346.676224253413,
+          "y": 663.4481105934303
+        },
+        {
+          "x": 2440.1,
+          "y": 556.2
+        }
+      ],
+      "startPinId": "comp_1797136999937_16_9eu0_p_1",
+      "endPinId": "comp_1797136999936_13_wiej_p_1"
+    },
+    {
+      "id": "tr_1797137877297_kuc2",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2901.6,
+          "y": 254.7
+        },
+        {
+          "x": 2982.3157569366963,
+          "y": 332.01607275697774
+        },
+        {
+          "x": 2984.8272678971734,
+          "y": 683.6276072237596
+        },
+        {
+          "x": 3017.4769103833746,
+          "y": 713.7657387494837
+        },
+        {
+          "x": 3014.9653994228975,
+          "y": 814.2261771685643
+        },
+        {
+          "x": 2866.5,
+          "y": 959.1
+        }
+      ],
+      "startPinId": "comp_1797136986501_6_gqii_p_1",
+      "endPinId": "comp_1797137035740_20_fkc2_p_7"
+    },
+    {
+      "id": "tr_1797137880393_7iv0",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2866.5,
+          "y": 959.1
+        },
+        {
+          "x": 2871.809274675708,
+          "y": 1027.7046088091104
+        },
+        {
+          "x": 2783.9063910590125,
+          "y": 1118.1190033862829
+        },
+        {
+          "x": 2785.9,
+          "y": 1208.7
+        }
+      ],
+      "startPinId": "comp_1797137035740_20_fkc2_p_7",
+      "endPinId": "comp_1797137035740_20_fkc2_p_6"
+    },
+    {
+      "id": "tr_1797137890392_ebai",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2785.9,
+          "y": 1208.7
+        },
+        {
+          "x": 2793.875558728129,
+          "y": 1380.4722523676155
+        },
+        {
+          "x": 2867.885989011393,
+          "y": 1444.2743474393953
+        },
+        {
+          "x": 2867.885989011393,
+          "y": 1551.461867159985
+        },
+        {
+          "x": 3097.5735312698002,
+          "y": 1788.8056608270056
+        },
+        {
+          "x": 3100.1,
+          "y": 1973.3
+        }
+      ],
+      "startPinId": "comp_1797137035740_20_fkc2_p_6",
+      "endPinId": "comp_1797137285545_z932z_p2"
+    },
+    {
+      "id": "tr_1797137906916_ygil",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3100.1,
+          "y": 1973.3
+        },
+        {
+          "x": 3203.7,
+          "y": 1975.2
+        }
+      ],
+      "startPinId": "comp_1797137285545_z932z_p2",
+      "endPinId": "comp_1797137333363_kl0mh_p2"
+    },
+    {
+      "id": "tr_1797137911405_bdij",
+      "net": "NET_016",
+      "netId": "net_1797137911405_owh3",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2947.1,
+          "y": 1762.3
+        },
+        {
+          "x": 2868.5540038764566,
+          "y": 1830.075764082775
+        },
+        {
+          "x": 2869.1,
+          "y": 1907.9
+        }
+      ],
+      "startPinId": "comp_1797137045571_32_1unc_p_2",
+      "endPinId": "comp_1797137060783_38_5y6w_p_3"
+    },
+    {
+      "id": "tr_1797137915102_8925",
+      "net": "NET_016",
+      "netId": "net_1797137911405_owh3",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2869.1,
+          "y": 1907.9
+        },
+        {
+          "x": 2870.2394950740004,
+          "y": 1976.713498269086
+        },
+        {
+          "x": 2816.3037767525984,
+          "y": 2037.3911813806626
+        },
+        {
+          "x": 2520.7,
+          "y": 2036.5
+        }
+      ],
+      "startPinId": "comp_1797137060783_38_5y6w_p_3",
+      "endPinId": "comp_1797137060783_37_upf3_p_2"
+    },
+    {
+      "id": "tr_1797137916879_wee9",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2522,
+          "y": 1905.3
+        },
+        {
+          "x": 2698.8,
+          "y": 1906.6
+        }
+      ],
+      "startPinId": "comp_1797137060783_36_kt5g_p_2",
+      "endPinId": "comp_1797137060783_38_5y6w_p_1"
+    },
+    {
+      "id": "tr_1797137925513_wme0",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2698.8,
+          "y": 1906.6
+        },
+        {
+          "x": 2694.948410529445,
+          "y": 1830.075764082775
+        },
+        {
+          "x": 2750.5696200483903,
+          "y": 1769.3980809711982
+        },
+        {
+          "x": 2748.8841288508465,
+          "y": 1423.8723854747188
+        },
+        {
+          "x": 2791.0214087894415,
+          "y": 1376.6786319434923
+        },
+        {
+          "x": 2785.9,
+          "y": 1208.7
+        }
+      ],
+      "startPinId": "comp_1797137060783_38_5y6w_p_1",
+      "endPinId": "comp_1797137035740_20_fkc2_p_6"
+    },
+    {
+      "id": "tr_1797137932056_xiht",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3265.6,
+          "y": 953.9
+        },
+        {
+          "x": 3265.6,
+          "y": 953.9
+        }
+      ],
+      "startPinId": "comp_1797137035740_18_xrz5_p_2",
+      "endPinId": "comp_1797137035740_18_xrz5_p_2"
+    },
+    {
+      "id": "tr_1797137934656_79p2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3390.3465918446755,
+          "y": 1437.8170507131174
+        },
+        {
+          "x": 3389.103267162298,
+          "y": 1271.2115432745006
+        }
+      ]
+    },
+    {
+      "id": "tr_1797137937190_6a1e",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3389.103267162298,
+          "y": 1271.2115432745006
+        },
+        {
+          "x": 3382.198917196754,
+          "y": 1105.6720466674055
+        },
+        {
+          "x": 3265.6,
+          "y": 953.9
+        }
+      ],
+      "endPinId": "comp_1797137035740_18_xrz5_p_2"
+    },
+    {
+      "id": "tr_1797137941240_x8t5",
+      "net": "NET_017",
+      "netId": "net_1797137941240_bc77",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 3230.5,
+          "y": 256
+        },
+        {
+          "x": 3237.3051362747206,
+          "y": 509.69443999767793
+        },
+        {
+          "x": 3201.9,
+          "y": 564
+        }
+      ],
+      "startPinId": "comp_1797136986501_6_gqii_p_3",
+      "endPinId": "comp_1797136999936_14_iel4_p_2"
+    },
+    {
+      "id": "tr_1797137945237_395z",
+      "net": "NET_018",
+      "netId": "net_1797137945237_wpdc",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2185.3,
+          "y": 2033.9
+        },
+        {
+          "x": 2185.3,
+          "y": 1904
+        }
+      ],
+      "startPinId": "comp_1797137060783_37_upf3_p_1",
+      "endPinId": "comp_1797137060783_36_kt5g_p_1"
+    },
+    {
+      "id": "tr_1797137951259_eq3f",
+      "net": "NET_019",
+      "netId": "net_1797137951259_13ey",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 1924.2,
+          "y": 1947.8
+        },
+        {
+          "x": 1928.3319584354592,
+          "y": 1612.1451582377329
+        },
+        {
+          "x": 2023.0506487428609,
+          "y": 1504.963482363568
+        },
+        {
+          "x": 2020.2,
+          "y": 1376.3
+        }
+      ],
+      "startPinId": "comp_1797137060783_35_whp7_p_1797137383757_mrks",
+      "endPinId": "comp_1797137035740_24_gg9m_p_2"
+    },
+    {
+      "id": "tr_1797137954812_u15w",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2284.1,
+          "y": 1540.1
+        },
+        {
+          "x": 2287.2659427582444,
+          "y": 1472.5597198899832
+        },
+        {
+          "x": 2415.6,
+          "y": 1339.6
+        }
+      ],
+      "startPinId": "comp_1797137045571_29_baws_p_1",
+      "endPinId": "comp_1797137045571_26_omwl_p_1"
+    },
+    {
+      "id": "tr_1797137958181_30qs",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2415.6,
+          "y": 1339.6
+        },
+        {
+          "x": 2539.0182512068645,
+          "y": 1218.3148143280105
+        },
+        {
+          "x": 2616.9,
+          "y": 1206.1
+        }
+      ],
+      "startPinId": "comp_1797137045571_26_omwl_p_1",
+      "endPinId": "comp_1797137035740_20_fkc2_p_3"
+    },
+    {
+      "id": "tr_1797137967883_o712",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2415.6,
+          "y": 1339.6
+        },
+        {
+          "x": 2314.6,
+          "y": 1254.3
+        }
+      ],
+      "startPinId": "comp_1797137045571_26_omwl_p_1",
+      "endPinId": "comp_1797137035740_19_20bp_p_2"
+    },
+    {
+      "id": "tr_1797137973109_qx1z",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2711.8,
+          "y": 1207.4
+        },
+        {
+          "x": 2708.2783577984196,
+          "y": 1295.6983763569385
+        },
+        {
+          "x": 2665.743231112972,
+          "y": 1345.456449083311
+        },
+        {
+          "x": 2569.5,
+          "y": 1342.1
+        }
+      ],
+      "startPinId": "comp_1797137035740_20_fkc2_p_4",
+      "endPinId": "comp_1797137045571_26_omwl_p_2"
+    },
+    {
+      "id": "tr_1797137976173_80xv",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2569.5,
+          "y": 1342.1
+        },
+        {
+          "x": 2572.647482141049,
+          "y": 1505.1638115437656
+        },
+        {
+          "x": 2606,
+          "y": 1536.5
+        }
+      ],
+      "startPinId": "comp_1797137045571_26_omwl_p_2",
+      "endPinId": "comp_1797137045571_29_baws_p_2"
+    },
+    {
+      "id": "tr_1797137978783_qo37",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2606,
+          "y": 1536.5
+        },
+        {
+          "x": 2616.9,
+          "y": 1766.2
+        }
+      ],
+      "startPinId": "comp_1797137045571_29_baws_p_2",
+      "endPinId": "comp_1797137045571_32_1unc_p_1"
+    },
+    {
+      "id": "tr_1797137983534_ta6p",
+      "net": "NET_022",
+      "netId": "net_1797137983534_jrog",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2766.1,
+          "y": 555.5
+        },
+        {
+          "x": 2771.334545812248,
+          "y": 615.7880041613195
+        },
+        {
+          "x": 2917.4,
+          "y": 744.8
+        }
+      ],
+      "startPinId": "comp_1797136999936_13_wiej_p_2",
+      "endPinId": "comp_1797137035739_17_a0gc_p_2"
+    },
+    {
+      "id": "tr_1797137985984_exr4",
+      "net": "NET_022",
+      "netId": "net_1797137983534_jrog",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2917.4,
+          "y": 744.8
+        },
+        {
+          "x": 2779.61849814029,
+          "y": 880.8744786586595
+        },
+        {
+          "x": 2783.3,
+          "y": 957.8
+        }
+      ],
+      "startPinId": "comp_1797137035739_17_a0gc_p_2",
+      "endPinId": "comp_1797137035740_20_fkc2_p_8"
+    },
+    {
+      "id": "tr_1797137991473_qkg5",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2700.1,
+          "y": 956.5
+        },
+        {
+          "x": 2700.0925557910878,
+          "y": 877.5608977274428
+        },
+        {
+          "x": 2653.7024227540533,
+          "y": 839.4547170184502
+        },
+        {
+          "x": 2655.9,
+          "y": 786.3
+        }
+      ],
+      "startPinId": "comp_1797137035740_20_fkc2_p_2",
+      "endPinId": "comp_1797136999937_16_9eu0_p_2"
+    },
+    {
+      "id": "tr_1797137994194_437w",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2655.9,
+          "y": 786.3
+        },
+        {
+          "x": 2713.3468795159547,
+          "y": 789.7510030501988
+        },
+        {
+          "x": 2753.4,
+          "y": 744.4
+        }
+      ],
+      "startPinId": "comp_1797136999937_16_9eu0_p_2",
+      "endPinId": "comp_1797137035739_17_a0gc_p_1"
+    },
+    {
+      "id": "tr_1797138001881_yftc",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "side": "bottom",
+      "width": 4.5,
+      "points": [
+        {
+          "x": 2655.9,
+          "y": 786.3
+        },
+        {
+          "x": 2658.6727941508784,
+          "y": 572.7114520555017
+        },
+        {
+          "x": 2738.1987365000805,
+          "y": 493.1855097062996
+        },
+        {
+          "x": 2844.2333262990164,
+          "y": 491.52871924069126
+        },
+        {
+          "x": 2872.398764214359,
+          "y": 514.7237857592086
+        },
+        {
+          "x": 2870.1,
+          "y": 559.6
+        }
+      ],
+      "startPinId": "comp_1797136999937_16_9eu0_p_2",
+      "endPinId": "comp_1797136999936_14_iel4_p_1"
+    }
+  ],
+  "vias": [
+    {
+      "id": "via_1797137362614_dp6",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3389.103267162298,
+      "y": 1271.2115432745006,
+      "diameter": 25,
+      "label": "V103"
+    },
+    {
+      "id": "via_1797137365266_25v",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3390.3465918446755,
+      "y": 1437.8170507131174,
+      "diameter": 25,
+      "label": "V104"
+    },
+    {
+      "id": "via_th_comp_1797136986502_7_rkll_p_1",
+      "net": "NET_004",
+      "netId": "net_1797137715912_d6vv",
+      "x": 221,
+      "y": 618.6,
+      "diameter": 25,
+      "label": "R13.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986502_7_rkll",
+      "pinId": "comp_1797136986502_7_rkll_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986502_7_rkll_p_2",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "x": 219.7,
+      "y": 944.8,
+      "diameter": 25,
+      "label": "R13.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986502_7_rkll",
+      "pinId": "comp_1797136986502_7_rkll_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986502_8_e6xm_p_1",
+      "net": "NET_004",
+      "netId": "net_1797137715912_d6vv",
+      "x": 382.2,
+      "y": 619.9,
+      "diameter": 25,
+      "label": "R12.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986502_8_e6xm",
+      "pinId": "comp_1797136986502_8_e6xm_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986502_8_e6xm_p_2",
+      "net": "NET_003",
+      "netId": "net_1797137707778_db1z",
+      "x": 382.2,
+      "y": 944.8,
+      "diameter": 25,
+      "label": "R12.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986502_8_e6xm",
+      "pinId": "comp_1797136986502_8_e6xm_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999936_9_hrzm_p_1",
+      "net": null,
+      "netId": "",
+      "x": 544.7,
+      "y": 618.6,
+      "diameter": 25,
+      "label": "R10.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_9_hrzm",
+      "pinId": "comp_1797136999936_9_hrzm_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_9_hrzm_p_2",
+      "net": "NET_006",
+      "netId": "net_1797137729845_7uqg",
+      "x": 546,
+      "y": 944.8,
+      "diameter": 25,
+      "label": "R10.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_9_hrzm",
+      "pinId": "comp_1797136999936_9_hrzm_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999936_10_jgsg_p_1",
+      "net": null,
+      "netId": "",
+      "x": 708.5,
+      "y": 618.6,
+      "diameter": 25,
+      "label": "R11.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_10_jgsg",
+      "pinId": "comp_1797136999936_10_jgsg_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_10_jgsg_p_2",
+      "net": "NET_005",
+      "netId": "net_1797137723374_y9hr",
+      "x": 709.8,
+      "y": 944.8,
+      "diameter": 25,
+      "label": "R11.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_10_jgsg",
+      "pinId": "comp_1797136999936_10_jgsg_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999936_12_xy0s_p_1",
+      "net": null,
+      "netId": "",
+      "x": 2017.6,
+      "y": 588.7,
+      "diameter": 25,
+      "label": "C4.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_12_xy0s",
+      "pinId": "comp_1797136999936_12_xy0s_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_12_xy0s_p_2",
+      "net": "NET_013",
+      "netId": "net_1797137790357_6pvm",
+      "x": 2017.6,
+      "y": 752.5,
+      "diameter": 25,
+      "label": "C4.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_12_xy0s",
+      "pinId": "comp_1797136999936_12_xy0s_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999936_13_wiej_p_1",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "x": 2440.1,
+      "y": 556.2,
+      "diameter": 25,
+      "label": "R5.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_13_wiej",
+      "pinId": "comp_1797136999936_13_wiej_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_13_wiej_p_2",
+      "net": "NET_022",
+      "netId": "net_1797137983534_jrog",
+      "x": 2766.1,
+      "y": 555.5,
+      "diameter": 25,
+      "label": "R5.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_13_wiej",
+      "pinId": "comp_1797136999936_13_wiej_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999936_14_iel4_p_1",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "x": 2870.1,
+      "y": 559.6,
+      "diameter": 25,
+      "label": "R7.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_14_iel4",
+      "pinId": "comp_1797136999936_14_iel4_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_14_iel4_p_2",
+      "net": "NET_017",
+      "netId": "net_1797137941240_bc77",
+      "x": 3201.9,
+      "y": 564,
+      "diameter": 25,
+      "label": "R7.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_14_iel4",
+      "pinId": "comp_1797136999936_14_iel4_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999937_16_9eu0_p_1",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "x": 2327,
+      "y": 785,
+      "diameter": 25,
+      "label": "R6.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999937_16_9eu0",
+      "pinId": "comp_1797136999937_16_9eu0_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999937_16_9eu0_p_2",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "x": 2655.9,
+      "y": 786.3,
+      "diameter": 25,
+      "label": "R6.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999937_16_9eu0",
+      "pinId": "comp_1797136999937_16_9eu0_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_29_baws_p_1",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "x": 2284.1,
+      "y": 1540.1,
+      "diameter": 25,
+      "label": "R3.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_29_baws",
+      "pinId": "comp_1797137045571_29_baws_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_29_baws_p_2",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "x": 2606,
+      "y": 1536.5,
+      "diameter": 25,
+      "label": "R3.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_29_baws",
+      "pinId": "comp_1797137045571_29_baws_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_5_z5e6_p_1",
+      "net": null,
+      "netId": "",
+      "x": 2524.6,
+      "y": 253.4,
+      "diameter": 25,
+      "label": "P4.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_5_z5e6",
+      "pinId": "comp_1797136986501_5_z5e6_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986501_5_z5e6_p_2",
+      "net": "NET_013",
+      "netId": "net_1797137790357_6pvm",
+      "x": 2687.1,
+      "y": 254.7,
+      "diameter": 25,
+      "label": "P4.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_5_z5e6",
+      "pinId": "comp_1797136986501_5_z5e6_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136999937_15_n7iy_p_1",
+      "net": null,
+      "netId": "",
+      "x": 2180.9,
+      "y": 802.2,
+      "diameter": 25,
+      "label": "D4.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999937_15_n7iy",
+      "pinId": "comp_1797136999937_15_n7iy_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999937_15_n7iy_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 2185.3,
+      "y": 1147.6,
+      "diameter": 25,
+      "label": "D4.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999937_15_n7iy",
+      "pinId": "comp_1797136999937_15_n7iy_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_19_20bp_p_1",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "x": 2314,
+      "y": 927.9,
+      "diameter": 25,
+      "label": "R4.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_19_20bp",
+      "pinId": "comp_1797137035740_19_20bp_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_19_20bp_p_2",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "x": 2314.6,
+      "y": 1254.3,
+      "diameter": 25,
+      "label": "R4.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_19_20bp",
+      "pinId": "comp_1797137035740_19_20bp_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 2615.6,
+      "y": 956.5,
+      "diameter": 25,
+      "label": "U1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_2",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "x": 2700.1,
+      "y": 956.5,
+      "diameter": 25,
+      "label": "U1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_3",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "x": 2616.9,
+      "y": 1206.1,
+      "diameter": 25,
+      "label": "U1.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_3"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_4",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "x": 2711.8,
+      "y": 1207.4,
+      "diameter": 25,
+      "label": "U1.4",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_4"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_5",
+      "net": null,
+      "netId": "",
+      "x": 2879.5,
+      "y": 1213.9,
+      "diameter": 25,
+      "label": "U1.5",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_5"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_6",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 2785.9,
+      "y": 1208.7,
+      "diameter": 25,
+      "label": "U1.6",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_6"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_7",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 2866.5,
+      "y": 959.1,
+      "diameter": 25,
+      "label": "U1.7",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_7"
+    },
+    {
+      "id": "via_th_comp_1797137035740_20_fkc2_p_8",
+      "net": "NET_022",
+      "netId": "net_1797137983534_jrog",
+      "x": 2783.3,
+      "y": 957.8,
+      "diameter": 25,
+      "label": "U1.8",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_20_fkc2",
+      "pinId": "comp_1797137035740_20_fkc2_p_8"
+    },
+    {
+      "id": "via_th_comp_1797137035740_21_pucu_p_1",
+      "net": "NET_005",
+      "netId": "net_1797137723374_y9hr",
+      "x": 722.8,
+      "y": 1139.8,
+      "diameter": 25,
+      "label": "S4.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_21_pucu",
+      "pinId": "comp_1797137035740_21_pucu_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_21_pucu_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 890.5,
+      "y": 1141.1,
+      "diameter": 25,
+      "label": "S4.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_21_pucu",
+      "pinId": "comp_1797137035740_21_pucu_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_24_gg9m_p_1",
+      "net": "NET_013",
+      "netId": "net_1797137790357_6pvm",
+      "x": 2018.9,
+      "y": 1046.2,
+      "diameter": 25,
+      "label": "R8.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_24_gg9m",
+      "pinId": "comp_1797137035740_24_gg9m_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_24_gg9m_p_2",
+      "net": "NET_019",
+      "netId": "net_1797137951259_13ey",
+      "x": 2020.2,
+      "y": 1376.3,
+      "diameter": 25,
+      "label": "R8.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_24_gg9m",
+      "pinId": "comp_1797137035740_24_gg9m_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_25_jafo_p_1",
+      "net": null,
+      "netId": "",
+      "x": 2151.5,
+      "y": 1294.4,
+      "diameter": 25,
+      "label": "C3.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_25_jafo",
+      "pinId": "comp_1797137045571_25_jafo_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_25_jafo_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 2154.1,
+      "y": 1449.1,
+      "diameter": 25,
+      "label": "C3.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_25_jafo",
+      "pinId": "comp_1797137045571_25_jafo_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_26_omwl_p_1",
+      "net": "NET_020",
+      "netId": "net_1797137954812_bjcd",
+      "x": 2415.6,
+      "y": 1339.6,
+      "diameter": 25,
+      "label": "C1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_26_omwl",
+      "pinId": "comp_1797137045571_26_omwl_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_26_omwl_p_2",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "x": 2569.5,
+      "y": 1342.1,
+      "diameter": 25,
+      "label": "C1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_26_omwl",
+      "pinId": "comp_1797137045571_26_omwl_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_27_zx7l_p_1",
+      "net": null,
+      "netId": "",
+      "x": 3055.7,
+      "y": 1311,
+      "diameter": 25,
+      "label": "C5.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_27_zx7l",
+      "pinId": "comp_1797137045571_27_zx7l_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_27_zx7l_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3217.1,
+      "y": 1314,
+      "diameter": 25,
+      "label": "C5.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_27_zx7l",
+      "pinId": "comp_1797137045571_27_zx7l_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_32_1unc_p_1",
+      "net": "NET_021",
+      "netId": "net_1797137973109_00fy",
+      "x": 2616.9,
+      "y": 1766.2,
+      "diameter": 25,
+      "label": "R3_1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_32_1unc",
+      "pinId": "comp_1797137045571_32_1unc_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_32_1unc_p_2",
+      "net": "NET_016",
+      "netId": "net_1797137911405_owh3",
+      "x": 2947.1,
+      "y": 1762.3,
+      "diameter": 25,
+      "label": "R3_1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_32_1unc",
+      "pinId": "comp_1797137045571_32_1unc_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_34_teby_p_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 1303.9,
+      "y": 1892.3,
+      "diameter": 25,
+      "label": "P6.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_34_teby",
+      "pinId": "comp_1797137060783_34_teby_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060783_34_teby_p_2",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "x": 1380.6,
+      "y": 1901.4,
+      "diameter": 25,
+      "label": "P6.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_34_teby",
+      "pinId": "comp_1797137060783_34_teby_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_34_teby_p_3",
+      "net": null,
+      "netId": "",
+      "x": 1463.8,
+      "y": 1900.1,
+      "diameter": 25,
+      "label": "P6.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_34_teby",
+      "pinId": "comp_1797137060783_34_teby_p_3"
+    },
+    {
+      "id": "via_th_comp_1797137060783_38_5y6w_p_1",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 2698.8,
+      "y": 1906.6,
+      "diameter": 25,
+      "label": "P1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_38_5y6w",
+      "pinId": "comp_1797137060783_38_5y6w_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060783_38_5y6w_p_2",
+      "net": null,
+      "netId": "",
+      "x": 2784.6,
+      "y": 1907.9,
+      "diameter": 25,
+      "label": "P1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_38_5y6w",
+      "pinId": "comp_1797137060783_38_5y6w_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_38_5y6w_p_3",
+      "net": "NET_016",
+      "netId": "net_1797137911405_owh3",
+      "x": 2869.1,
+      "y": 1907.9,
+      "diameter": 25,
+      "label": "P1.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_38_5y6w",
+      "pinId": "comp_1797137060783_38_5y6w_p_3"
+    },
+    {
+      "id": "via_th_comp_1797136986500_1_oii6_p_1",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "x": 144.3,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P11.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986500_1_oii6",
+      "pinId": "comp_1797136986500_1_oii6_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986500_1_oii6_p_2",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "x": 302.9,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P11.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986500_1_oii6",
+      "pinId": "comp_1797136986500_1_oii6_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986500_1_oii6_p_3",
+      "net": "NET_004",
+      "netId": "net_1797137715912_d6vv",
+      "x": 465.4,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P11.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986500_1_oii6",
+      "pinId": "comp_1797136986500_1_oii6_p_3"
+    },
+    {
+      "id": "via_th_comp_1797136986501_2_oxbg_p_1",
+      "net": null,
+      "netId": "",
+      "x": 694.2,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P9.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_2_oxbg",
+      "pinId": "comp_1797136986501_2_oxbg_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986501_2_oxbg_p_2",
+      "net": "NET_005",
+      "netId": "net_1797137723374_y9hr",
+      "x": 855.4,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P9.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_2_oxbg",
+      "pinId": "comp_1797136986501_2_oxbg_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_2_oxbg_p_3",
+      "net": "NET_007",
+      "netId": "net_1797137737007_k2xk",
+      "x": 1019.2,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P9.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_2_oxbg",
+      "pinId": "comp_1797136986501_2_oxbg_p_3"
+    },
+    {
+      "id": "via_th_comp_1797136986501_4_h4yl_p_1",
+      "net": null,
+      "netId": "",
+      "x": 1968.2,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P5.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_4_h4yl",
+      "pinId": "comp_1797136986501_4_h4yl_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986501_4_h4yl_p_2",
+      "net": "NET_011",
+      "netId": "net_1797137773640_qrgf",
+      "x": 2130.7,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P5.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_4_h4yl",
+      "pinId": "comp_1797136986501_4_h4yl_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_4_h4yl_p_3",
+      "net": "NET_012",
+      "netId": "net_1797137782458_1ndu",
+      "x": 2294.5,
+      "y": 253.4,
+      "diameter": 25,
+      "label": "P5.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_4_h4yl",
+      "pinId": "comp_1797136986501_4_h4yl_p_3"
+    },
+    {
+      "id": "via_th_comp_1797137035739_17_a0gc_p_1",
+      "net": "NET_023",
+      "netId": "net_1797137991473_k8at",
+      "x": 2753.4,
+      "y": 744.4,
+      "diameter": 25,
+      "label": "C7.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035739_17_a0gc",
+      "pinId": "comp_1797137035739_17_a0gc_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035739_17_a0gc_p_2",
+      "net": "NET_022",
+      "netId": "net_1797137983534_jrog",
+      "x": 2917.4,
+      "y": 744.8,
+      "diameter": 25,
+      "label": "C7.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035739_17_a0gc",
+      "pinId": "comp_1797137035739_17_a0gc_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_1",
+      "net": "NET_011",
+      "netId": "net_1797137773640_qrgf",
+      "x": 1567.8,
+      "y": 1059.2,
+      "diameter": 25,
+      "label": "TILT SENSOR.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 1567.8,
+      "y": 1143.7,
+      "diameter": 25,
+      "label": "TILT SENSOR.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_3",
+      "net": null,
+      "netId": "",
+      "x": 1567.8,
+      "y": 1226.9,
+      "diameter": 25,
+      "label": "TILT SENSOR.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_3"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_4",
+      "net": null,
+      "netId": "",
+      "x": 1817.4,
+      "y": 1226.9,
+      "diameter": 25,
+      "label": "TILT SENSOR.4",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_4"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_5",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 1816.1,
+      "y": 1143.7,
+      "diameter": 25,
+      "label": "TILT SENSOR.5",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_5"
+    },
+    {
+      "id": "via_th_comp_1797137035740_23_170m_p_6",
+      "net": "NET_012",
+      "netId": "net_1797137782458_1ndu",
+      "x": 1816.1,
+      "y": 1059.2,
+      "diameter": 25,
+      "label": "TILT SENSOR.6",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_23_170m",
+      "pinId": "comp_1797137035740_23_170m_p_6"
+    },
+    {
+      "id": "via_th_comp_1797137045571_31_y6o4_p_1",
+      "net": "NET_006",
+      "netId": "net_1797137729845_7uqg",
+      "x": 742.3,
+      "y": 1892.3,
+      "diameter": 25,
+      "label": "P8.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_31_y6o4",
+      "pinId": "comp_1797137045571_31_y6o4_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_31_y6o4_p_2",
+      "net": "NET_007",
+      "netId": "net_1797137737007_k2xk",
+      "x": 904.8,
+      "y": 1897.5,
+      "diameter": 25,
+      "label": "P8.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_31_y6o4",
+      "pinId": "comp_1797137045571_31_y6o4_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_35_whp7_p_1",
+      "net": null,
+      "netId": "",
+      "x": 1879.8,
+      "y": 1897.5,
+      "diameter": 25,
+      "label": "U2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_35_whp7",
+      "pinId": "comp_1797137060783_35_whp7_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060783_35_whp7_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 1973.4,
+      "y": 1897.5,
+      "diameter": 25,
+      "label": "U2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_35_whp7",
+      "pinId": "comp_1797137060783_35_whp7_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_35_whp7_p_1797137383757_mrks",
+      "net": "NET_019",
+      "netId": "net_1797137951259_13ey",
+      "x": 1924.2,
+      "y": 1947.8,
+      "diameter": 25,
+      "label": "U2.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_35_whp7",
+      "pinId": "comp_1797137060783_35_whp7_p_1797137383757_mrks"
+    },
+    {
+      "id": "via_th_comp_1797136986501_3_ywu8_p_1",
+      "net": null,
+      "netId": "",
+      "x": 1248,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P7.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_3_ywu8",
+      "pinId": "comp_1797136986501_3_ywu8_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986501_3_ywu8_p_2",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "x": 1411.8,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P7.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_3_ywu8",
+      "pinId": "comp_1797136986501_3_ywu8_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_3_ywu8_p_3",
+      "net": "NET_010",
+      "netId": "net_1797137761190_igr5",
+      "x": 1575.6,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P7.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_3_ywu8",
+      "pinId": "comp_1797136986501_3_ywu8_p_3"
+    },
+    {
+      "id": "via_th_comp_1797136986501_3_ywu8_p_4",
+      "net": "NET_010",
+      "netId": "net_1797137761190_igr5",
+      "x": 1736.8,
+      "y": 252.1,
+      "diameter": 25,
+      "label": "P7.4",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_3_ywu8",
+      "pinId": "comp_1797136986501_3_ywu8_p_4"
+    },
+    {
+      "id": "via_th_comp_1797137035740_18_xrz5_p_1",
+      "net": null,
+      "netId": "",
+      "x": 3259.1,
+      "y": 790.2,
+      "diameter": 25,
+      "label": "P2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_18_xrz5",
+      "pinId": "comp_1797137035740_18_xrz5_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_18_xrz5_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3265.6,
+      "y": 953.9,
+      "diameter": 25,
+      "label": "P2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_18_xrz5",
+      "pinId": "comp_1797137035740_18_xrz5_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137035740_22_9i07_p_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 1380.6,
+      "y": 1142.4,
+      "diameter": 25,
+      "label": "R9.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_22_9i07",
+      "pinId": "comp_1797137035740_22_9i07_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137035740_22_9i07_p_2",
+      "net": "NET_009",
+      "netId": "net_1797137755553_g0qc",
+      "x": 1381.9,
+      "y": 1467.3,
+      "diameter": 25,
+      "label": "R9.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137035740_22_9i07",
+      "pinId": "comp_1797137035740_22_9i07_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_30_22aw_p_1",
+      "net": "NET_002",
+      "netId": "net_1797137699966_18qy",
+      "x": 214.4,
+      "y": 1894.4,
+      "diameter": 25,
+      "label": "P10.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_30_22aw",
+      "pinId": "comp_1797137045571_30_22aw_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_30_22aw_p_2",
+      "net": "NET_003",
+      "netId": "net_1797137707778_db1z",
+      "x": 378.3,
+      "y": 1892.3,
+      "diameter": 25,
+      "label": "P10.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_30_22aw",
+      "pinId": "comp_1797137045571_30_22aw_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_36_kt5g_p_1",
+      "net": "NET_018",
+      "netId": "net_1797137945237_wpdc",
+      "x": 2185.3,
+      "y": 1904,
+      "diameter": 25,
+      "label": "D1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_36_kt5g",
+      "pinId": "comp_1797137060783_36_kt5g_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060783_36_kt5g_p_2",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 2522,
+      "y": 1905.3,
+      "diameter": 25,
+      "label": "D1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_36_kt5g",
+      "pinId": "comp_1797137060783_36_kt5g_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060783_37_upf3_p_1",
+      "net": "NET_018",
+      "netId": "net_1797137945237_wpdc",
+      "x": 2185.3,
+      "y": 2033.9,
+      "diameter": 25,
+      "label": "D2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_37_upf3",
+      "pinId": "comp_1797137060783_37_upf3_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060783_37_upf3_p_2",
+      "net": "NET_016",
+      "netId": "net_1797137911405_owh3",
+      "x": 2520.7,
+      "y": 2036.5,
+      "diameter": 25,
+      "label": "D2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060783_37_upf3",
+      "pinId": "comp_1797137060783_37_upf3_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_6_gqii_p_1",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 2901.6,
+      "y": 254.7,
+      "diameter": 25,
+      "label": "P3.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_6_gqii",
+      "pinId": "comp_1797136986501_6_gqii_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136986501_6_gqii_p_2",
+      "net": null,
+      "netId": "",
+      "x": 3066.7,
+      "y": 256,
+      "diameter": 25,
+      "label": "P3.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_6_gqii",
+      "pinId": "comp_1797136986501_6_gqii_p_2"
+    },
+    {
+      "id": "via_th_comp_1797136986501_6_gqii_p_3",
+      "net": "NET_017",
+      "netId": "net_1797137941240_bc77",
+      "x": 3230.5,
+      "y": 256,
+      "diameter": 25,
+      "label": "P3.3",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136986501_6_gqii",
+      "pinId": "comp_1797136986501_6_gqii_p_3"
+    },
+    {
+      "id": "via_th_comp_1797136999936_11_pmnv_p_1",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "x": 1411.8,
+      "y": 651.1,
+      "diameter": 25,
+      "label": "H2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_11_pmnv",
+      "pinId": "comp_1797136999936_11_pmnv_p_1"
+    },
+    {
+      "id": "via_th_comp_1797136999936_11_pmnv_p_2",
+      "net": "NET_010",
+      "netId": "net_1797137761190_igr5",
+      "x": 1492.4,
+      "y": 652.4,
+      "diameter": 25,
+      "label": "H2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797136999936_11_pmnv",
+      "pinId": "comp_1797136999936_11_pmnv_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137045571_28_m7y3_p_1",
+      "net": "NET_008",
+      "netId": "net_1797137742245_9vya",
+      "x": 1211.6,
+      "y": 1467.3,
+      "diameter": 25,
+      "label": "JW1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_28_m7y3",
+      "pinId": "comp_1797137045571_28_m7y3_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137045571_28_m7y3_p_2",
+      "net": "NET_009",
+      "netId": "net_1797137755553_g0qc",
+      "x": 1294.8,
+      "y": 1471.2,
+      "diameter": 25,
+      "label": "JW1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137045571_28_m7y3",
+      "pinId": "comp_1797137045571_28_m7y3_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137060782_33_xohy_p_1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3389.2,
+      "y": 1797.6,
+      "diameter": 25,
+      "label": "FUSE.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060782_33_xohy",
+      "pinId": "comp_1797137060782_33_xohy_p_1"
+    },
+    {
+      "id": "via_th_comp_1797137060782_33_xohy_p_2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3389.7,
+      "y": 1959.4,
+      "diameter": 25,
+      "label": "FUSE.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137060782_33_xohy",
+      "pinId": "comp_1797137060782_33_xohy_p_2"
+    },
+    {
+      "id": "via_th_comp_1797137190147_mfkb9_p1",
+      "net": "NET_014",
+      "netId": "net_1797137809892_wy2k",
+      "x": 2445.6,
+      "y": 868.7,
+      "diameter": 25,
+      "label": "C2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137190147_mfkb9",
+      "pinId": "comp_1797137190147_mfkb9_p1"
+    },
+    {
+      "id": "via_th_comp_1797137190147_mfkb9_p2",
+      "net": null,
+      "netId": "",
+      "x": 2445.6,
+      "y": 1033.6,
+      "diameter": 25,
+      "label": "C2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137190147_mfkb9",
+      "pinId": "comp_1797137190147_mfkb9_p2"
+    },
+    {
+      "id": "via_th_comp_1797137285545_z932z_p1",
+      "net": null,
+      "netId": "",
+      "x": 3099,
+      "y": 1641.2,
+      "diameter": 25,
+      "label": "R2.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137285545_z932z",
+      "pinId": "comp_1797137285545_z932z_p1"
+    },
+    {
+      "id": "via_th_comp_1797137285545_z932z_p2",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 3100.1,
+      "y": 1973.3,
+      "diameter": 25,
+      "label": "R2.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137285545_z932z",
+      "pinId": "comp_1797137285545_z932z_p2"
+    },
+    {
+      "id": "via_th_comp_1797137333363_kl0mh_p1",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3200.6,
+      "y": 1641.3,
+      "diameter": 25,
+      "label": "R1.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137333363_kl0mh",
+      "pinId": "comp_1797137333363_kl0mh_p1"
+    },
+    {
+      "id": "via_th_comp_1797137333363_kl0mh_p2",
+      "net": "NET_017",
+      "netId": "net_1797137916879_md0b",
+      "x": 3203.7,
+      "y": 1975.2,
+      "diameter": 25,
+      "label": "R1.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137333363_kl0mh",
+      "pinId": "comp_1797137333363_kl0mh_p2"
+    },
+    {
+      "id": "via_th_comp_1797137438637_9tjnx_p1",
+      "net": null,
+      "netId": "",
+      "x": 3055,
+      "y": 1169.7,
+      "diameter": 25,
+      "label": "C6.1",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137438637_9tjnx",
+      "pinId": "comp_1797137438637_9tjnx_p1"
+    },
+    {
+      "id": "via_th_comp_1797137438637_9tjnx_p2",
+      "net": "NET_004",
+      "netId": "net_cv_1797137065563_4",
+      "x": 3221.5,
+      "y": 1171.2,
+      "diameter": 25,
+      "label": "C6.2",
+      "isThroughHolePin": true,
+      "componentId": "comp_1797137438637_9tjnx",
+      "pinId": "comp_1797137438637_9tjnx_p2"
+    }
+  ]
+}

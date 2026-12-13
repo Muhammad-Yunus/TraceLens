@@ -3,8 +3,10 @@ import {
   ComponentCategory,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
+  NetOverlay,
   PinDefinition,
   PinElectricalType,
+  TraceSegment,
   ViaPoint,
 } from '../types/pcb';
 
@@ -254,10 +256,130 @@ export function isComponentThroughHolePackage(
     ) || upper.includes('SMD');
   if (explicitSmd) return false;
 
-  if (category === 'connector' || category === 'switch') {
+  if (category === 'connector' || category === 'switch' || category === 'led') {
     return true;
   }
   return false;
+}
+
+/**
+ * Reconciles component pin nets and via nets bidirectionally against connected
+ * copper trace endpoints and co-located vias (so routes/vias placed from either
+ * Top or Bottom view always link reliably to overlapping pins).
+ */
+export function reconcilePinNetsFromTracesAndVias(
+  components: DetectedComponent[],
+  traces: TraceSegment[],
+  vias: ViaPoint[],
+  nets?: NetOverlay[],
+  options?: {
+    hitRadiusPx?: number;
+    forcedPinNetUpdates?: Map<string, string | null>;
+  }
+): { components: DetectedComponent[]; vias: ViaPoint[] } {
+  const hitRadius = options?.hitRadiusPx ?? 9;
+  const validNetIds = nets ? new Set(nets.map((n) => n.id)) : null;
+  const isValidNet = (id?: string | null): id is string =>
+    Boolean(id && (!validNetIds || validNetIds.has(id)));
+
+  const nextComponents = components.map((c) => ({
+    ...c,
+    pins: c.pins.map((p) => {
+      if (options?.forcedPinNetUpdates?.has(p.id)) {
+        return { ...p, netId: options.forcedPinNetUpdates.get(p.id) ?? null };
+      }
+      return { ...p };
+    }),
+  }));
+
+  const nextVias = vias.map((v) => ({ ...v }));
+
+  const findNearestPin = (x: number, y: number): { comp: DetectedComponent; pin: PinDefinition } | null => {
+    let best: { comp: DetectedComponent; pin: PinDefinition } | null = null;
+    let bestDist = hitRadius;
+    for (const comp of nextComponents) {
+      for (const pin of comp.pins) {
+        const d = Math.hypot(pin.x - x, pin.y - y);
+        if (d <= bestDist) {
+          bestDist = d;
+          best = { comp, pin };
+        }
+      }
+    }
+    return best;
+  };
+
+  const pinById = new Map<string, { comp: DetectedComponent; pin: PinDefinition }>();
+  for (const comp of nextComponents) {
+    for (const pin of comp.pins) {
+      pinById.set(pin.id, { comp, pin });
+    }
+  }
+
+  // Two passes to cleanly propagate nets: Trace/Pin <-> Via <-> Pin
+  for (let pass = 0; pass < 2; pass++) {
+    // 1. Explicit trace startPinId / endPinId and geometric trace endpoints -> pins & empty vias
+    for (const tr of traces) {
+      if (!isValidNet(tr.netId) || tr.points.length === 0) continue;
+
+      if (tr.startPinId) {
+        const match = pinById.get(tr.startPinId);
+        if (match && !isValidNet(match.pin.netId) && !options?.forcedPinNetUpdates?.has(match.pin.id)) {
+          match.pin.netId = tr.netId;
+        }
+      }
+      if (tr.endPinId) {
+        const match = pinById.get(tr.endPinId);
+        if (match && !isValidNet(match.pin.netId) && !options?.forcedPinNetUpdates?.has(match.pin.id)) {
+          match.pin.netId = tr.netId;
+        }
+      }
+
+      const endpoints = [tr.points[0], tr.points[tr.points.length - 1]];
+      for (const ep of endpoints) {
+        const nearPin = findNearestPin(ep.x, ep.y);
+        if (
+          nearPin &&
+          !isValidNet(nearPin.pin.netId) &&
+          !options?.forcedPinNetUpdates?.has(nearPin.pin.id)
+        ) {
+          nearPin.pin.netId = tr.netId;
+        }
+        for (const v of nextVias) {
+          if (!isValidNet(v.netId) && Math.hypot(v.x - ep.x, v.y - ep.y) <= hitRadius) {
+            v.netId = tr.netId;
+          }
+        }
+      }
+    }
+
+    // 2. Co-located vias <-> pins
+    for (const v of nextVias) {
+      const target =
+        (v.pinId ? pinById.get(v.pinId) : undefined) ?? findNearestPin(v.x, v.y);
+      if (!target) continue;
+
+      if (!v.componentId && !v.pinId) {
+        v.componentId = target.comp.id;
+        v.pinId = target.pin.id;
+      }
+
+      if (
+        isValidNet(v.netId) &&
+        !isValidNet(target.pin.netId) &&
+        !options?.forcedPinNetUpdates?.has(target.pin.id)
+      ) {
+        target.pin.netId = v.netId;
+      } else if (!isValidNet(v.netId) && isValidNet(target.pin.netId)) {
+        v.netId = target.pin.netId;
+      }
+    }
+  }
+
+  return {
+    components: nextComponents,
+    vias: nextVias,
+  };
 }
 
 /**

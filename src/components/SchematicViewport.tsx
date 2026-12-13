@@ -9,7 +9,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { DetectedComponent, NetOverlay } from '../types/pcb';
+import { DetectedComponent, NetOverlay, TraceSegment, ViaPoint } from '../types/pcb';
 import {
   ComputedSchematic,
   GRID_PX,
@@ -25,6 +25,8 @@ interface SchematicViewportProps {
   projectName: string;
   components: DetectedComponent[];
   nets: NetOverlay[];
+  traces?: TraceSegment[];
+  vias?: ViaPoint[];
   selectedComponentId: string | null;
   selectedNetId: string | null;
   hoveredNetId: string | null;
@@ -289,6 +291,8 @@ export const SchematicViewport: React.FC<SchematicViewportProps> = ({
   projectName,
   components,
   nets,
+  traces = [],
+  vias = [],
   selectedComponentId,
   selectedNetId,
   hoveredNetId,
@@ -343,8 +347,8 @@ export const SchematicViewport: React.FC<SchematicViewportProps> = ({
         fiducials: [],
         components,
         nets,
-        traces: [],
-        vias: [],
+        traces,
+        vias,
       },
       wiringMode
     )
@@ -360,7 +364,7 @@ export const SchematicViewport: React.FC<SchematicViewportProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [projectName, components, nets, wiringMode]);
+  }, [projectName, components, nets, traces, vias, wiringMode]);
 
   const handleFitToSheet = useCallback(() => {
     if (!layout || !containerRef.current) return;

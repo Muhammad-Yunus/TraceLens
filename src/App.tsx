@@ -38,7 +38,9 @@ import {
 } from './utils/vision';
 import {
   buildComponentFromGemini,
+  isComponentThroughHolePackage,
   layoutPinsAroundBbox,
+  reconcilePinNetsFromTracesAndVias,
   syncThroughHolePinVias,
 } from './utils/componentGeometry';
 import {
@@ -379,6 +381,7 @@ export default function App() {
 
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+  const [placingPinForComponentId, setPlacingPinForComponentId] = useState<string | null>(null);
   const [selectedViaId, setSelectedViaId] = useState<string | null>(null);
   const [selectedNetId, setSelectedNetId] = useState<string | null>(null);
   const [hoveredNetId, setHoveredNetId] = useState<string | null>(null);
@@ -592,8 +595,9 @@ export default function App() {
     bottomImageUrl: string;
     width: number;
     height: number;
+    netlistJsonText?: string;
   }) => {
-    const custom: ProjectBoardData = {
+    let custom: ProjectBoardData = {
       ...EMPTY_BOARD,
       projectName: params.projectName,
       boardWidth: params.width,
@@ -601,6 +605,20 @@ export default function App() {
       topImageUrl: params.topImageUrl,
       bottomImageUrl: params.bottomImageUrl,
     };
+
+    let presetStatsMsg: string | null = null;
+    let presetParseError: string | null = null;
+    if (params.netlistJsonText) {
+      try {
+        const imported = parseAndMergeNetlistJson(params.netlistJsonText, custom);
+        custom = imported.nextBoard;
+        presetStatsMsg = `Loaded ${params.projectName} (${custom.components.length} parts, ${custom.nets.length} nets, ${custom.traces.length} wires, ${custom.vias.length} vias).`;
+      } catch (err) {
+        presetParseError =
+          err instanceof Error ? err.message : 'Failed to parse preset netlist';
+      }
+    }
+
     setBoard(custom);
     setHistory([custom]);
     setHistoryIndex(0);
@@ -609,6 +627,7 @@ export default function App() {
     setToolMode('select');
     setSelectedComponentId(null);
     setSelectedPinId(null);
+    setPlacingPinForComponentId(null);
     setSelectedViaId(null);
     setSelectedTraceId(null);
     setSelectedComponentIds([]);
@@ -617,17 +636,20 @@ export default function App() {
     setSelectedNetId(null);
     setVisibility({ showParts: true, showTraces: true, showVias: true });
     setAuditReport(null);
-    setAiError(null);
+    setAiError(presetParseError);
     setScanLogs([]);
     setScanProgress(INITIAL_SCAN_PROGRESS);
     setLauncherOpen(false);
-    showToast('Custom PCB loaded. Use 4-Point Fiducial Alignment or AI Scan Board.');
+    showToast(
+      presetStatsMsg ?? 'Custom PCB loaded. Use 4-Point Fiducial Alignment or AI Scan Board.'
+    );
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
     if (mode === 'top') setActiveLayer('top');
     else if (mode === 'bottom') setActiveLayer('bottom');
+    else if (mode === 'schematic') setPlacingPinForComponentId(null);
   };
 
   const handleTransformChange = (nextTransform: LayerTransform) => {
@@ -660,6 +682,9 @@ export default function App() {
   };
 
   const handleToolModeChange = (nextTool: ToolMode) => {
+    if (nextTool !== 'select') {
+      setPlacingPinForComponentId(null);
+    }
     if (nextTool === 'fiducial') {
       handleStartFiducialCalibration();
       return;
@@ -862,7 +887,17 @@ export default function App() {
           }));
         }
 
-        const synced = syncThroughHolePinVias(nextComponents, nextVias, DEFAULT_VIA_DIAMETER);
+        const reconciled = reconcilePinNetsFromTracesAndVias(
+          nextComponents,
+          nextTraces,
+          nextVias,
+          nextNets
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
 
         return {
           ...prev,
@@ -897,11 +932,26 @@ export default function App() {
         label: `V${board.vias.length + 1}`,
       };
 
-      commitBoardChange((prev) => ({
-        ...prev,
-        nets: createdNet ? [...prev.nets, createdNet] : prev.nets,
-        vias: [...prev.vias, via],
-      }));
+      commitBoardChange((prev) => {
+        const nextNets = createdNet ? [...prev.nets, createdNet] : prev.nets;
+        const reconciled = reconcilePinNetsFromTracesAndVias(
+          prev.components,
+          prev.traces,
+          [...prev.vias, via],
+          nextNets
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          nets: nextNets,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
 
       const nextLayer: BoardSide = activeLayer === 'top' ? 'bottom' : 'top';
       setActiveLayer(nextLayer);
@@ -942,11 +992,26 @@ export default function App() {
         label: `V${board.vias.length + 1}`,
       };
 
-      commitBoardChange((prev) => ({
-        ...prev,
-        nets: createdNet ? [...prev.nets, createdNet] : prev.nets,
-        vias: [...prev.vias, via],
-      }));
+      commitBoardChange((prev) => {
+        const nextNets = createdNet ? [...prev.nets, createdNet] : prev.nets;
+        const reconciled = reconcilePinNetsFromTracesAndVias(
+          prev.components,
+          prev.traces,
+          [...prev.vias, via],
+          nextNets
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          nets: nextNets,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
 
       setSelectedViaId(via.id);
       setSelectedViaIds([via.id]);
@@ -1016,37 +1081,47 @@ export default function App() {
           v.id === viaId ? { ...v, ...patch, x: nextX, y: nextY } : v
         );
         const nextComponents =
-          target.pinId && typeof patch.netId === 'string'
+          typeof patch.netId === 'string'
             ? prev.components.map((c) => ({
                 ...c,
-                pins: c.pins.map((p) =>
-                  p.id === target.pinId ? { ...p, netId: patch.netId || null } : p
-                ),
+                pins: c.pins.map((p) => {
+                  const isLinkedPin =
+                    (target.pinId && p.id === target.pinId) ||
+                    Math.hypot(p.x - nextX, p.y - nextY) <= 9;
+                  if (isLinkedPin && (!p.netId || p.netId === target.netId || p.id === target.pinId)) {
+                    return { ...p, netId: patch.netId || null };
+                  }
+                  return p;
+                }),
               }))
             : prev.components;
 
+        const nextTraces = moved
+          ? prev.traces.map((tr) => {
+              let changed = false;
+              const pts = tr.points.map((pt, idx) => {
+                const isEndpoint = idx === 0 || idx === tr.points.length - 1;
+                if (
+                  isEndpoint &&
+                  tr.netId === target.netId &&
+                  Math.hypot(pt.x - target.x, pt.y - target.y) <= 4
+                ) {
+                  changed = true;
+                  return { x: nextX, y: nextY };
+                }
+                return pt;
+              });
+              return changed ? { ...tr, points: pts } : tr;
+            })
+          : prev.traces;
+
+        const synced = syncThroughHolePinVias(nextComponents, nextVias, DEFAULT_VIA_DIAMETER);
+
         return {
           ...prev,
-          components: nextComponents,
-          vias: nextVias,
-          traces: moved
-            ? prev.traces.map((tr) => {
-                let changed = false;
-                const pts = tr.points.map((pt, idx) => {
-                  const isEndpoint = idx === 0 || idx === tr.points.length - 1;
-                  if (
-                    isEndpoint &&
-                    tr.netId === target.netId &&
-                    Math.hypot(pt.x - target.x, pt.y - target.y) <= 4
-                  ) {
-                    changed = true;
-                    return { x: nextX, y: nextY };
-                  }
-                  return pt;
-                });
-                return changed ? { ...tr, points: pts } : tr;
-              })
-            : prev.traces,
+          components: synced.components,
+          vias: synced.vias,
+          traces: nextTraces,
         };
       });
     },
@@ -1204,6 +1279,9 @@ export default function App() {
       setSelectedComponentId(null);
       setSelectedPinId(null);
     }
+    if (placingPinForComponentId === id) {
+      setPlacingPinForComponentId(null);
+    }
     setSelectedComponentIds((curr) => curr.filter((cid) => cid !== id));
   };
 
@@ -1225,6 +1303,213 @@ export default function App() {
       };
     });
   };
+
+  const handleTogglePlacePinMode = useCallback(
+    (compId: string) => {
+      if (placingPinForComponentId === compId) {
+        setPlacingPinForComponentId(null);
+        return;
+      }
+      const comp = board.components.find((c) => c.id === compId);
+      if (!comp) return;
+      if (viewMode === 'schematic') {
+        setViewMode(comp.side);
+        setActiveLayer(comp.side);
+      }
+      setToolMode('select');
+      setPlacingPinForComponentId(compId);
+      showToast(`Click on PCB pad to add pin to ${comp.designator} (Esc to cancel).`);
+    },
+    [board.components, placingPinForComponentId, showToast, viewMode]
+  );
+
+  const handleAddComponentPin = useCallback(
+    (compId: string, coords?: Point2D) => {
+      const targetComp = board.components.find((c) => c.id === compId);
+      if (!targetComp) return;
+
+      const existingNums = new Set(targetComp.pins.map((p) => p.pinNumber.trim()));
+      const numericVals = targetComp.pins
+        .map((p) => Number.parseInt(p.pinNumber, 10))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      let candidateNum =
+        numericVals.length > 0 ? Math.max(...numericVals) + 1 : targetComp.pins.length + 1;
+      while (existingNums.has(String(candidateNum))) {
+        candidateNum++;
+      }
+      const nextPinNumber = String(candidateNum);
+
+      let targetX = coords?.x;
+      let targetY = coords?.y;
+
+      if (typeof targetX !== 'number' || typeof targetY !== 'number') {
+        const { x, y, width, height } = targetComp.bbox;
+        const cx = x + width / 2;
+        const cy = y + height / 2;
+        const pad = 4;
+        const candidates: Point2D[] = [
+          { x: cx, y: cy },
+          { x: cx, y: y + height - pad },
+          { x: cx, y: y + pad },
+          { x: x + pad, y: cy },
+          { x: x + width - pad, y: cy },
+          { x: x + width * 0.25, y: y + height - pad },
+          { x: x + width * 0.75, y: y + height - pad },
+          { x: x + width * 0.25, y: y + pad },
+          { x: x + width * 0.75, y: y + pad },
+        ];
+        const totalSlots = targetComp.pins.length + 2;
+        for (let i = 0; i < totalSlots; i++) {
+          const frac = (i + 0.5) / totalSlots;
+          candidates.push({ x: x + frac * width, y: cy });
+          candidates.push({ x: x + frac * width, y: y + height - pad });
+          candidates.push({ x: cx, y: y + frac * height });
+        }
+        const free = candidates.find((pt) =>
+          targetComp.pins.every((p) => Math.hypot(p.x - pt.x, p.y - pt.y) >= 10)
+        );
+        if (free) {
+          targetX = free.x;
+          targetY = free.y;
+        } else {
+          const idx = targetComp.pins.length;
+          targetX = cx + ((idx % 3) - 1) * 10;
+          targetY = cy + (Math.floor(idx / 3) % 2 === 0 ? 8 : -8);
+        }
+      }
+
+      const clampedX = Math.round(Math.max(0, Math.min(board.boardWidth, targetX)) * 10) / 10;
+      const clampedY = Math.round(Math.max(0, Math.min(board.boardHeight, targetY)) * 10) / 10;
+      const isTht =
+        isComponentThroughHolePackage(targetComp.package, targetComp.category) ||
+        targetComp.pins.some((p) => p.isThroughHole === true);
+
+      const newPin: PinDefinition = {
+        id: `${targetComp.id}_p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        pinNumber: nextPinNumber,
+        pinName: nextPinNumber,
+        pinType: 'passive',
+        netId: null,
+        x: clampedX,
+        y: clampedY,
+        isThroughHole: isTht,
+      };
+
+      commitBoardChange((prev) => {
+        const updatedComps = prev.components.map((c) =>
+          c.id === compId ? { ...c, pins: [...c.pins, newPin] } : c
+        );
+        const reconciled = reconcilePinNetsFromTracesAndVias(
+          updatedComps,
+          prev.traces,
+          prev.vias,
+          prev.nets
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+
+      setSelectedPinId(newPin.id);
+      setPlacingPinForComponentId(null);
+      showToast(`Added Pin ${newPin.pinNumber} to ${targetComp.designator}`);
+    },
+    [board.boardHeight, board.boardWidth, board.components, commitBoardChange, showToast]
+  );
+
+  const handleUpdateComponentPin = useCallback(
+    (
+      compId: string,
+      pinId: string,
+      patch: Partial<Pick<PinDefinition, 'pinNumber' | 'pinName' | 'pinType' | 'isThroughHole'>>
+    ) => {
+      commitBoardChange((prev) => {
+        const updatedComps = prev.components.map((c) =>
+          c.id === compId
+            ? {
+                ...c,
+                pins: c.pins.map((p) => (p.id === pinId ? { ...p, ...patch } : p)),
+              }
+            : c
+        );
+        const synced = syncThroughHolePinVias(
+          updatedComps,
+          prev.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+    },
+    [commitBoardChange]
+  );
+
+  const handleDeleteComponentPin = useCallback(
+    (compId: string, pinId: string) => {
+      const targetComp = board.components.find((c) => c.id === compId);
+      const targetPin = targetComp?.pins.find((p) => p.id === pinId);
+      if (!targetComp || !targetPin) return;
+      if (targetComp.pins.length <= 1) {
+        showToast(`${targetComp.designator} must keep at least 1 pin.`);
+        return;
+      }
+
+      commitBoardChange((prev) => {
+        const nextComps = prev.components.map((c) =>
+          c.id === compId
+            ? { ...c, pins: c.pins.filter((p) => p.id !== pinId) }
+            : c
+        );
+        const nextTraces = prev.traces.map((tr) => {
+          if (tr.startPinId !== pinId && tr.endPinId !== pinId) return tr;
+          return {
+            ...tr,
+            startPinId: tr.startPinId === pinId ? undefined : tr.startPinId,
+            endPinId: tr.endPinId === pinId ? undefined : tr.endPinId,
+          };
+        });
+        const cleanedVias = prev.vias
+          .filter(
+            (v) =>
+              !(
+                v.id === `via_th_${pinId}` ||
+                (v.isThroughHolePin && v.pinId === pinId)
+              )
+          )
+          .map((v) =>
+            v.pinId === pinId
+              ? { ...v, pinId: undefined, componentId: undefined }
+              : v
+          );
+        const synced = syncThroughHolePinVias(
+          nextComps,
+          cleanedVias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          components: synced.components,
+          vias: synced.vias,
+          traces: nextTraces,
+        };
+      });
+
+      setSelectedPinId((curr) => (curr === pinId ? null : curr));
+      setPendingRouteStartPin((curr) => (curr?.pinId === pinId ? null : curr));
+      showToast(`Removed Pin ${targetPin.pinNumber} from ${targetComp.designator}`);
+    },
+    [board.components, commitBoardChange, showToast]
+  );
 
   const handleStartRouteFromPin = (compId: string, pin: PinDefinition) => {
     setToolMode('trace');
@@ -2085,6 +2370,7 @@ export default function App() {
   const handleSelectComponent = useCallback((id: string | null) => {
     setSelectedComponentId(id);
     setSelectedPinId(null);
+    setPlacingPinForComponentId((curr) => (curr && curr === id ? curr : null));
     setSelectedComponentIds(id ? [id] : []);
     if (id !== null) {
       setSelectedViaId(null);
@@ -2098,6 +2384,7 @@ export default function App() {
     setSelectedViaId(id);
     setSelectedViaIds(id ? [id] : []);
     if (id !== null) {
+      setPlacingPinForComponentId(null);
       setSelectedComponentId(null);
       setSelectedPinId(null);
       setSelectedTraceId(null);
@@ -2110,6 +2397,7 @@ export default function App() {
     setSelectedTraceId(id);
     setSelectedTraceIds(id ? [id] : []);
     if (id !== null) {
+      setPlacingPinForComponentId(null);
       setSelectedComponentId(null);
       setSelectedPinId(null);
       setSelectedViaId(null);
@@ -2123,6 +2411,7 @@ export default function App() {
       selection: { componentIds: string[]; traceIds: string[]; viaIds: string[] },
       additive = false
     ) => {
+      setPlacingPinForComponentId(null);
       const nextComps = additive
         ? Array.from(new Set([...selectedComponentIds, ...selection.componentIds]))
         : selection.componentIds;
@@ -2154,6 +2443,7 @@ export default function App() {
   );
 
   const handleClearBlockSelection = useCallback(() => {
+    setPlacingPinForComponentId(null);
     setSelectedComponentIds([]);
     setSelectedViaIds([]);
     setSelectedTraceIds([]);
@@ -2163,34 +2453,110 @@ export default function App() {
     setSelectedPinId(null);
   }, []);
 
+  // Batch net assignment & wire property actions
+  const applyNetReassignment = (
+    prev: ProjectBoardData,
+    traceIdsToUpdate: Set<string>,
+    viaIdsToUpdate: Set<string>,
+    newNetId: string,
+    extraNets: NetOverlay[] = []
+  ): ProjectBoardData => {
+    const nextNets = extraNets.length > 0 ? [...prev.nets, ...extraNets] : prev.nets;
+    const forcedPinNetUpdates = new Map<string, string | null>();
+    const replacedViaIds = new Set<string>(viaIdsToUpdate);
+
+    // Collect endpoints of changed traces & relocated pins/vias
+    const remainingTraces = prev.traces.filter((t) => !traceIdsToUpdate.has(t.id));
+    for (const tr of prev.traces) {
+      if (!traceIdsToUpdate.has(tr.id) || tr.points.length === 0) continue;
+      const oldNetId = tr.netId;
+      const endpoints = [tr.points[0], tr.points[tr.points.length - 1]];
+
+      for (const comp of prev.components) {
+        for (const pin of comp.pins) {
+          const touchesEndpoint =
+            pin.id === tr.startPinId ||
+            pin.id === tr.endPinId ||
+            endpoints.some((ep) => Math.hypot(pin.x - ep.x, pin.y - ep.y) <= 9);
+          if (!touchesEndpoint) continue;
+          if (!pin.netId || pin.netId === oldNetId) {
+            const anchoredElsewhere = remainingTraces.some(
+              (rt) =>
+                rt.netId === oldNetId &&
+                rt.points.length > 0 &&
+                (rt.startPinId === pin.id ||
+                  rt.endPinId === pin.id ||
+                  Math.hypot(rt.points[0].x - pin.x, rt.points[0].y - pin.y) <= 9 ||
+                  Math.hypot(
+                    rt.points[rt.points.length - 1].x - pin.x,
+                    rt.points[rt.points.length - 1].y - pin.y
+                  ) <= 9)
+            );
+            if (!anchoredElsewhere) {
+              forcedPinNetUpdates.set(pin.id, newNetId);
+            }
+          }
+        }
+      }
+
+      for (const v of prev.vias) {
+        if (
+          endpoints.some((ep) => Math.hypot(v.x - ep.x, v.y - ep.y) <= 9) &&
+          (!v.netId || v.netId === oldNetId)
+        ) {
+          replacedViaIds.add(v.id);
+        }
+      }
+    }
+
+    const nextVias = prev.vias.map((v) => {
+      if (!viaIdsToUpdate.has(v.id) && !replacedViaIds.has(v.id)) return v;
+      if (v.pinId) forcedPinNetUpdates.set(v.pinId, newNetId);
+      for (const comp of prev.components) {
+        for (const pin of comp.pins) {
+          if (
+            Math.hypot(pin.x - v.x, pin.y - v.y) <= 9 &&
+            (viaIdsToUpdate.has(v.id) || !pin.netId || pin.netId === v.netId)
+          ) {
+            forcedPinNetUpdates.set(pin.id, newNetId);
+          }
+        }
+      }
+      return { ...v, netId: newNetId };
+    });
+
+    const nextTraces = prev.traces.map((t) =>
+      traceIdsToUpdate.has(t.id) ? { ...t, netId: newNetId } : t
+    );
+
+    const reconciled = reconcilePinNetsFromTracesAndVias(
+      prev.components,
+      nextTraces,
+      nextVias,
+      nextNets,
+      { forcedPinNetUpdates }
+    );
+    const synced = syncThroughHolePinVias(
+      reconciled.components,
+      reconciled.vias,
+      DEFAULT_VIA_DIAMETER
+    );
+
+    return {
+      ...prev,
+      nets: nextNets,
+      components: synced.components,
+      vias: synced.vias,
+      traces: nextTraces,
+    };
+  };
+
   const handleBatchAssignBlockNet = useCallback(
     (netId: string) => {
       if (!netId) return;
       const traceSet = new Set(selectedTraceIds);
       const viaSet = new Set(selectedViaIds);
-      commitBoardChange((prev) => {
-        const nextVias = prev.vias.map((v) => (viaSet.has(v.id) ? { ...v, netId } : v));
-        const pinIdToNet = new Map<string, string>();
-        for (const v of nextVias) {
-          if (viaSet.has(v.id) && v.pinId) pinIdToNet.set(v.pinId, netId);
-        }
-        const nextComps =
-          pinIdToNet.size > 0
-            ? prev.components.map((c) => ({
-                ...c,
-                pins: c.pins.map((p) =>
-                  pinIdToNet.has(p.id) ? { ...p, netId: pinIdToNet.get(p.id)! } : p
-                ),
-              }))
-            : prev.components;
-
-        return {
-          ...prev,
-          components: nextComps,
-          vias: nextVias,
-          traces: prev.traces.map((t) => (traceSet.has(t.id) ? { ...t, netId } : t)),
-        };
-      });
+      commitBoardChange((prev) => applyNetReassignment(prev, traceSet, viaSet, netId));
       setSelectedNetId(netId);
       const netName = board.nets.find((n) => n.id === netId)?.name || 'net';
       showToast(`Assigned ${selectedTraceIds.length} wires & ${selectedViaIds.length} vias to ${netName}`);
@@ -2205,12 +2571,7 @@ export default function App() {
       const newNet = createNetObject(board.nets, cleaned);
       const traceSet = new Set(selectedTraceIds);
       const viaSet = new Set(selectedViaIds);
-      commitBoardChange((prev) => ({
-        ...prev,
-        nets: [...prev.nets, newNet],
-        traces: prev.traces.map((t) => (traceSet.has(t.id) ? { ...t, netId: newNet.id } : t)),
-        vias: prev.vias.map((v) => (viaSet.has(v.id) ? { ...v, netId: newNet.id } : v)),
-      }));
+      commitBoardChange((prev) => applyNetReassignment(prev, traceSet, viaSet, newNet.id, [newNet]));
       setSelectedNetId(newNet.id);
       showToast(`Created net ${newNet.name} for selected block`);
     },
@@ -2298,10 +2659,29 @@ export default function App() {
 
   const handleUpdateTrace = useCallback(
     (traceId: string, patch: Partial<TraceSegment>) => {
-      commitBoardChange((prev) => ({
-        ...prev,
-        traces: prev.traces.map((t) => (t.id === traceId ? { ...t, ...patch } : t)),
-      }));
+      commitBoardChange((prev) => {
+        if (typeof patch.netId === 'string' && patch.netId) {
+          const reassigned = applyNetReassignment(
+            prev,
+            new Set([traceId]),
+            new Set(),
+            patch.netId
+          );
+          const { netId: _ignoredNetId, ...restPatch } = patch;
+          return Object.keys(restPatch).length > 0
+            ? {
+                ...reassigned,
+                traces: reassigned.traces.map((t) =>
+                  t.id === traceId ? { ...t, ...restPatch } : t
+                ),
+              }
+            : reassigned;
+        }
+        return {
+          ...prev,
+          traces: prev.traces.map((t) => (t.id === traceId ? { ...t, ...patch } : t)),
+        };
+      });
       if (patch.netId) {
         setSelectedNetId(patch.netId);
       }
@@ -2344,13 +2724,9 @@ export default function App() {
     (traceId: string, netName: string) => {
       const trimmed = netName.trim();
       const newNet = createNetObject(board.nets, trimmed || undefined);
-      commitBoardChange((prev) => ({
-        ...prev,
-        nets: [...prev.nets, newNet],
-        traces: prev.traces.map((t) =>
-          t.id === traceId ? { ...t, netId: newNet.id } : t
-        ),
-      }));
+      commitBoardChange((prev) =>
+        applyNetReassignment(prev, new Set([traceId]), new Set(), newNet.id, [newNet])
+      );
       setSelectedNetId(newNet.id);
       showToast(`Created net ${newNet.name} and assigned wire`);
     },
@@ -2424,6 +2800,8 @@ export default function App() {
             projectName={board.projectName}
             components={board.components}
             nets={board.nets}
+            traces={board.traces}
+            vias={board.vias}
             selectedComponentId={selectedComponentId}
             selectedNetId={selectedNetId}
             hoveredNetId={hoveredNetId}
@@ -2479,6 +2857,9 @@ export default function App() {
             onUpdateComponentBbox={handleUpdateComponentBbox}
             onUpdateComponentLabelOffset={handleUpdateComponentLabelOffset}
             onMoveComponentPin={handleMoveComponentPin}
+            placingPinForComponentId={placingPinForComponentId}
+            onAddComponentPin={handleAddComponentPin}
+            onCancelPlacePinMode={() => setPlacingPinForComponentId(null)}
             onCommitTrace={handleCommitTrace}
             onAddVia={handleAddVia}
             onRelocateVia={handleRelocateVia}
@@ -2534,6 +2915,11 @@ export default function App() {
           onToggleComponentVisibility={handleToggleComponentVisibility}
           onToggleViaVisibility={handleToggleViaVisibility}
           onMoveComponentPin={handleMoveComponentPin}
+          placingPinForComponentId={placingPinForComponentId}
+          onTogglePlacePinMode={handleTogglePlacePinMode}
+          onAddComponentPin={handleAddComponentPin}
+          onUpdateComponentPin={handleUpdateComponentPin}
+          onDeleteComponentPin={handleDeleteComponentPin}
           onDeleteComponent={handleDeleteComponent}
           onUpdateVia={handleUpdateVia}
           onDeleteVia={handleDeleteVia}

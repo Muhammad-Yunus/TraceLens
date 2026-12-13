@@ -21,6 +21,7 @@ import {
   Eye,
   EyeOff,
   Group,
+  Crosshair,
 } from 'lucide-react';
 import {
   AuditReport,
@@ -30,6 +31,7 @@ import {
   DetectedComponent,
   NetOverlay,
   PinDefinition,
+  Point2D,
   ScanLogEntry,
   ScanProgressState,
   ToolMode,
@@ -73,6 +75,15 @@ interface RightInspectorProps {
   onToggleComponentVisibility: (id: string) => void;
   onToggleViaVisibility: (viaId: string) => void;
   onMoveComponentPin: (compId: string, pinId: string, x: number, y: number) => void;
+  placingPinForComponentId: string | null;
+  onTogglePlacePinMode: (compId: string) => void;
+  onAddComponentPin: (compId: string, coords?: Point2D) => void;
+  onUpdateComponentPin: (
+    compId: string,
+    pinId: string,
+    patch: Partial<Pick<PinDefinition, 'pinNumber' | 'pinName' | 'pinType' | 'isThroughHole'>>
+  ) => void;
+  onDeleteComponentPin: (compId: string, pinId: string) => void;
   onDeleteComponent: (id: string) => void;
   onUpdateVia: (viaId: string, patch: Partial<ViaPoint>) => void;
   onDeleteVia: (viaId: string) => void;
@@ -146,6 +157,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onToggleComponentVisibility,
   onToggleViaVisibility,
   onMoveComponentPin,
+  placingPinForComponentId,
+  onTogglePlacePinMode,
+  onAddComponentPin,
+  onUpdateComponentPin,
+  onDeleteComponentPin,
   onDeleteComponent,
   onUpdateVia,
   onDeleteVia,
@@ -873,32 +889,112 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
             {/* Interactive Pinout Table */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#1E293B] dark:text-slate-200">
-                  Pinout Table
-                </span>
-                <span className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
-                  {selectedComponent.pins.length} pins · drag on canvas to move
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                    Pinout Table
+                  </span>
+                  <span className="ml-1.5 text-[11px] font-mono text-[#64748B] dark:text-slate-400">
+                    ({selectedComponent.pins.length})
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onTogglePlacePinMode(selectedComponent.id)}
+                    title="Click directly on PCB pad to add a missing pin"
+                    className={`flex items-center gap-1 px-2 py-1 rounded text-[10.5px] font-medium border transition-colors ${
+                      placingPinForComponentId === selectedComponent.id
+                        ? 'bg-[#FEF3D6] dark:bg-amber-500/20 border-[#F6D58E] dark:border-amber-500/50 text-[#92400E] dark:text-amber-300'
+                        : 'bg-[#F3F6FC] dark:bg-[#0B0F17] border-[#DCE3F0] dark:border-[#1F2937] text-[#334155] dark:text-slate-300 hover:border-[#A9C9FF] dark:hover:border-cyan-500/50'
+                    }`}
+                  >
+                    <Crosshair className="w-3 h-3" />
+                    <span>
+                      {placingPinForComponentId === selectedComponent.id ? 'Click Pad...' : 'Place Pin'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onAddComponentPin(selectedComponent.id)}
+                    title="Add a new pin to this component"
+                    className="flex items-center gap-1 px-2 py-1 rounded bg-[#E6F0FF] hover:bg-[#D5E6FF] border border-[#BBD4FC] text-[#234EA3] dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 dark:border-cyan-500/40 dark:text-cyan-300 text-[10.5px] font-semibold transition-colors"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Pin</span>
+                  </button>
+                </div>
               </div>
 
               {selectedPinId && (() => {
                 const activePin = selectedComponent.pins.find((p) => p.id === selectedPinId);
                 if (!activePin) return null;
                 return (
-                  <div className="p-2 bg-[#E6F0FF]/70 dark:bg-cyan-500/10 border border-[#A9C9FF] dark:border-cyan-500/35 rounded-md space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-mono">
-                      <span className="font-semibold text-[#234EA3] dark:text-cyan-300">
-                        Pin {activePin.pinNumber} ({activePin.pinName}) Position
+                  <div className="p-2 bg-[#E6F0FF]/70 dark:bg-cyan-500/10 border border-[#A9C9FF] dark:border-cyan-500/35 rounded-md space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+                      <span className="font-semibold text-[#234EA3] dark:text-cyan-300 truncate">
+                        Pin {activePin.pinNumber} ({activePin.pinName})
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => onSelectPin(null)}
-                        className="text-[#64748B] dark:text-slate-400 hover:underline"
-                      >
-                        Done
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={selectedComponent.pins.length <= 1}
+                          onClick={() => onDeleteComponentPin(selectedComponent.id, activePin.id)}
+                          title={
+                            selectedComponent.pins.length <= 1
+                              ? 'Component must keep at least 1 pin'
+                              : `Remove Pin ${activePin.pinNumber}`
+                          }
+                          className="flex items-center gap-0.5 text-[#9F1239] dark:text-rose-400 hover:underline disabled:opacity-35 disabled:no-underline"
+                        >
+                          <Trash2 className="w-2.5 h-2.5" />
+                          <span>Remove</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onSelectPin(null)}
+                          className="text-[#64748B] dark:text-slate-400 hover:underline"
+                        >
+                          Done
+                        </button>
+                      </div>
                     </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <label className="text-[10px] font-mono text-[#64748B] dark:text-slate-400 shrink-0">
+                          Pin #
+                        </label>
+                        <input
+                          type="text"
+                          value={activePin.pinNumber}
+                          onChange={(e) =>
+                            onUpdateComponentPin(selectedComponent.id, activePin.id, {
+                              pinNumber: e.target.value,
+                            })
+                          }
+                          className="w-full px-1.5 py-0.5 bg-white dark:bg-[#0B0F17] border border-[#DCE3F0] dark:border-[#1F2937] rounded text-[11px] font-mono text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#5B8DEF] dark:focus:border-cyan-500"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <label className="text-[10px] font-mono text-[#64748B] dark:text-slate-400 shrink-0">
+                          Name
+                        </label>
+                        <input
+                          type="text"
+                          value={activePin.pinName}
+                          onChange={(e) =>
+                            onUpdateComponentPin(selectedComponent.id, activePin.id, {
+                              pinName: e.target.value,
+                            })
+                          }
+                          className="w-full px-1.5 py-0.5 bg-white dark:bg-[#0B0F17] border border-[#DCE3F0] dark:border-[#1F2937] rounded text-[11px] font-mono text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#5B8DEF] dark:focus:border-cyan-500"
+                        />
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-2 gap-2">
                       <div className="flex items-center gap-1.5">
                         <label className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">
@@ -935,6 +1031,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         />
                       </div>
                     </div>
+
+                    <label className="flex items-center gap-1.5 text-[10.5px] text-[#334155] dark:text-slate-300 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(activePin.isThroughHole)}
+                        onChange={(e) =>
+                          onUpdateComponentPin(selectedComponent.id, activePin.id, {
+                            isThroughHole: e.target.checked,
+                          })
+                        }
+                        className="rounded border-[#CBD5E7] dark:border-[#374151] accent-[#2E5AAC] dark:accent-cyan-500"
+                      />
+                      <span>Through-Hole Pin (auto-sync Bottom Via)</span>
+                    </label>
                   </div>
                 );
               })()}
@@ -946,7 +1056,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       <th className="py-1.5 px-2">Pin</th>
                       <th className="py-1.5 px-2">Signal</th>
                       <th className="py-1.5 px-2">Assigned Net</th>
-                      <th className="py-1.5 px-1.5 text-right">Route</th>
+                      <th className="py-1.5 px-1.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E9EDF6] dark:divide-[#1F2937]/70 text-xs">
@@ -1008,16 +1118,33 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             className="py-1 px-1.5 text-right"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onStartRouteFromPin(selectedComponent.id, pin)
-                              }
-                              title={`Start tracing from ${selectedComponent.designator}.${pin.pinNumber}`}
-                              className="p-1 rounded text-[#2E5AAC] dark:text-cyan-400 hover:bg-[#E6F0FF] dark:hover:bg-cyan-500/15"
-                            >
-                              <Spline className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-0.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onStartRouteFromPin(selectedComponent.id, pin)
+                                }
+                                title={`Start tracing from ${selectedComponent.designator}.${pin.pinNumber}`}
+                                className="p-1 rounded text-[#2E5AAC] dark:text-cyan-400 hover:bg-[#E6F0FF] dark:hover:bg-cyan-500/15"
+                              >
+                                <Spline className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={selectedComponent.pins.length <= 1}
+                                onClick={() =>
+                                  onDeleteComponentPin(selectedComponent.id, pin.id)
+                                }
+                                title={
+                                  selectedComponent.pins.length <= 1
+                                    ? 'Component must keep at least 1 pin'
+                                    : `Remove Pin ${pin.pinNumber}`
+                                }
+                                className="p-1 rounded text-[#64748B] dark:text-slate-400 hover:text-[#E11D48] dark:hover:text-rose-400 hover:bg-[#FFE8EE] dark:hover:bg-rose-500/15 disabled:opacity-30 disabled:pointer-events-none"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

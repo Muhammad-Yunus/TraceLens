@@ -2,12 +2,12 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 import type { ElkExtendedEdge, ElkNode, ElkPort } from 'elkjs';
 import { symbols as tscircuitSymbols } from 'schematic-symbols';
 import type {
-  ComponentCategory,
   DetectedComponent,
   NetOverlay,
   PinDefinition,
   ProjectBoardData,
 } from '../types/pcb';
+import { reconcilePinNetsFromTracesAndVias } from './componentGeometry';
 
 /** Standard KiCad schematic grid: 2.54 mm (100 mil) = 24 px in SVG viewport */
 export const GRID_MM = 2.54;
@@ -85,6 +85,9 @@ export interface SchematicPlacedSymbol {
   bodyHalfWG: number;
   bodyTopG: number;
   bodyBotG: number;
+  /** Origin offset from ELK node top-left (bboxXG, bboxYG) to symbol center (cxG, cyG) */
+  originInBoxXG: number;
+  originInBoxYG: number;
   pins: SchematicPlacedPin[];
 }
 
@@ -190,42 +193,7 @@ function resolveSymbolKind(comp: DetectedComponent): {
   const des = comp.designator.trim().toUpperCase();
   const pinCount = comp.pins.length;
 
-  if (des.startsWith('F') || /\bfuse\b/.test(part)) {
-    return { kind: 'fuse', tscircuitSymbolKey: 'fuse_horz' };
-  }
-
-  if (pinCount <= 2) {
-    if (comp.category === 'resistor' || /^r\d*/i.test(des)) {
-      return { kind: 'resistor', tscircuitSymbolKey: 'resistor_right' };
-    }
-    if (comp.category === 'capacitor' || /^c\d*/i.test(des)) {
-      const polarized = /electrolytic|tantalum|polar|\+/i.test(part);
-      return {
-        kind: polarized ? 'capacitor_pol' : 'capacitor',
-        tscircuitSymbolKey: polarized ? 'capacitor_polarized_right' : 'capacitor_right',
-      };
-    }
-    if (comp.category === 'inductor' || /^l\d*/i.test(des)) {
-      return { kind: 'inductor', tscircuitSymbolKey: 'inductor_right' };
-    }
-    if (comp.category === 'led') {
-      return { kind: 'led', tscircuitSymbolKey: 'led_right' };
-    }
-    if (comp.category === 'diode' || /^d\d*/i.test(des)) {
-      const isLed = /\bled\b/.test(part);
-      return {
-        kind: isLed ? 'led' : 'diode',
-        tscircuitSymbolKey: isLed ? 'led_right' : 'diode_right',
-      };
-    }
-    if (comp.category === 'crystal' || /^y\d*/i.test(des)) {
-      return { kind: 'crystal', tscircuitSymbolKey: 'crystal_right' };
-    }
-    if (comp.category === 'switch' || /^sw/i.test(des)) {
-      return { kind: 'switch', tscircuitSymbolKey: 'spst_switch_right' };
-    }
-  }
-
+  // Explicit category checks take strict priority over designator letter guesses
   if (comp.category === 'transistor' && pinCount === 3) {
     if (/mosfet|fet/i.test(part)) {
       return { kind: 'mosfet_n', tscircuitSymbolKey: 'n_channel_e_mosfet_transistor_horz' };
@@ -236,20 +204,88 @@ function resolveSymbolKind(comp: DetectedComponent): {
     return { kind: 'transistor_npn', tscircuitSymbolKey: 'npn_bipolar_transistor_down' };
   }
 
-  if (
-    comp.category === 'connector' ||
-    /hdr|header|conn|jst|pinhead|terminal/i.test(part) ||
-    (/^(p|j|h|cn)\d+/i.test(des) && pinCount <= 16)
-  ) {
+  if (comp.category === 'connector') {
     return { kind: 'connector', tscircuitSymbolKey: null };
+  }
+
+  if (/\bfuse\b/i.test(part) || (comp.category === 'other' && /^F\d+$/i.test(des))) {
+    return { kind: 'fuse', tscircuitSymbolKey: 'fuse_horz' };
+  }
+
+  if (pinCount <= 2) {
+    if (comp.category === 'led') {
+      return { kind: 'led', tscircuitSymbolKey: 'led_right' };
+    }
+    if (comp.category === 'diode') {
+      const isLed = /\bled\b/i.test(part);
+      return {
+        kind: isLed ? 'led' : 'diode',
+        tscircuitSymbolKey: isLed ? 'led_right' : 'diode_right',
+      };
+    }
+    if (comp.category === 'resistor') {
+      return { kind: 'resistor', tscircuitSymbolKey: 'resistor_right' };
+    }
+    if (comp.category === 'capacitor') {
+      const polarized = /electrolytic|tantalum|polar|\+/i.test(part);
+      return {
+        kind: polarized ? 'capacitor_pol' : 'capacitor',
+        tscircuitSymbolKey: polarized ? 'capacitor_polarized_right' : 'capacitor_right',
+      };
+    }
+    if (comp.category === 'inductor') {
+      return { kind: 'inductor', tscircuitSymbolKey: 'inductor_right' };
+    }
+    if (comp.category === 'crystal') {
+      return { kind: 'crystal', tscircuitSymbolKey: 'crystal_right' };
+    }
+    if (comp.category === 'switch') {
+      return { kind: 'switch', tscircuitSymbolKey: 'spst_switch_right' };
+    }
+
+    // Only infer from strict numeric designators when category is unspecified ('other')
+    if (comp.category === 'other') {
+      if (/^R\d+$/i.test(des)) {
+        return { kind: 'resistor', tscircuitSymbolKey: 'resistor_right' };
+      }
+      if (/^C\d+$/i.test(des)) {
+        const polarized = /electrolytic|tantalum|polar|\+/i.test(part);
+        return {
+          kind: polarized ? 'capacitor_pol' : 'capacitor',
+          tscircuitSymbolKey: polarized ? 'capacitor_polarized_right' : 'capacitor_right',
+        };
+      }
+      if (/^L\d+$/i.test(des)) {
+        return { kind: 'inductor', tscircuitSymbolKey: 'inductor_right' };
+      }
+      if (/^D\d+$/i.test(des)) {
+        const isLed = /\bled\b/i.test(part);
+        return {
+          kind: isLed ? 'led' : 'diode',
+          tscircuitSymbolKey: isLed ? 'led_right' : 'diode_right',
+        };
+      }
+      if (/^Y\d+$/i.test(des)) {
+        return { kind: 'crystal', tscircuitSymbolKey: 'crystal_right' };
+      }
+      if (/^SW\d*$/i.test(des)) {
+        return { kind: 'switch', tscircuitSymbolKey: 'spst_switch_right' };
+      }
+    }
   }
 
   if (comp.category === 'crystal') {
     return { kind: 'crystal', tscircuitSymbolKey: 'crystal_right' };
   }
-
   if (comp.category === 'switch' && pinCount <= 2) {
     return { kind: 'switch', tscircuitSymbolKey: 'spst_switch_right' };
+  }
+
+  if (
+    /hdr|header|conn|jst|pinhead|terminal/i.test(part) ||
+    (comp.category === 'other' && /^(p|j|h|cn)\d+$/i.test(des) && pinCount <= 16)
+  ) {
+    return { kind: 'connector', tscircuitSymbolKey: null };
   }
 
   return { kind: 'ic', tscircuitSymbolKey: null };
@@ -397,16 +433,33 @@ function buildSymbolTemplate(
       bodyHalfWG: 2,
       bodyTopG: -1,
       bodyBotG: 1,
+      originInBoxXG: 3,
+      originInBoxYG: 2,
       pins: [],
       relPins,
     };
   }
 
-  // 3-pin Transistor symbol (Base left, Collector top-right, Emitter bottom-right)
+  // 3-pin Transistor symbol (Base/Gate left, Collector/Drain top-right, Emitter/Source bottom-right)
   if (kind === 'transistor_npn' || kind === 'transistor_pnp' || kind === 'mosfet_n') {
-    const pB = pins[0];
-    const pC = pins[1];
-    const pE = pins[2];
+    const used = new Set<PinDefinition>();
+    const pickPin = (re: RegExp) => {
+      const match = pins.find((p) => !used.has(p) && re.test(p.pinName || ''));
+      if (match) used.add(match);
+      return match;
+    };
+    let pB = pickPin(/^(b|base|g|gate)$/i);
+    let pC = pickPin(/^(c|col|collector|d|drain)$/i);
+    let pE = pickPin(/^(e|emit|emitter|s|source)$/i);
+    const remaining = () => {
+      const next = pins.find((p) => !used.has(p)) || pins[0];
+      used.add(next);
+      return next;
+    };
+    if (!pB) pB = remaining();
+    if (!pC) pC = remaining();
+    if (!pE) pE = remaining();
+
     const relPins = [
       {
         pin: pB,
@@ -457,6 +510,8 @@ function buildSymbolTemplate(
       bodyHalfWG: 2,
       bodyTopG: -2,
       bodyBotG: 2,
+      originInBoxXG: 3,
+      originInBoxYG: 3,
       pins: [],
       relPins,
     };
@@ -486,6 +541,10 @@ function buildSymbolTemplate(
       };
     });
 
+    const minRelXG = -bodyHalfWG;
+    const maxRelXG = bodyHalfWG + leadG;
+    const minRelYG = bodyTopG - 1;
+    const maxRelYG = bodyBotG + 1;
     const safeRef = kicadRef.replace(/[^A-Za-z0-9_.-]/g, '_');
     return {
       comp,
@@ -494,11 +553,13 @@ function buildSymbolTemplate(
       kicadFootprint,
       kind: 'connector',
       tscircuitSymbolKey: null,
-      bboxWG: bodyHalfWG * 2 + leadG,
-      bboxHG: bodyBotG - bodyTopG + 2,
+      bboxWG: maxRelXG - minRelXG,
+      bboxHG: maxRelYG - minRelYG,
       bodyHalfWG,
       bodyTopG,
       bodyBotG,
+      originInBoxXG: -minRelXG,
+      originInBoxYG: -minRelYG,
       pins: [],
       relPins,
     };
@@ -535,6 +596,11 @@ function buildSymbolTemplate(
   const safePart = (comp.partNumber || 'IC').replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 24);
   void netMap;
 
+  const minRelXG = -(bodyHalfWG + leadG);
+  const maxRelXG = bodyHalfWG + leadG;
+  const minRelYG = bodyTopG - 1;
+  const maxRelYG = bodyBotG + 1;
+
   return {
     comp,
     kicadRef,
@@ -542,11 +608,13 @@ function buildSymbolTemplate(
     kicadFootprint,
     kind: 'ic',
     tscircuitSymbolKey: null,
-    bboxWG: (bodyHalfWG + leadG) * 2,
-    bboxHG: bodyBotG - bodyTopG + 2,
+    bboxWG: maxRelXG - minRelXG,
+    bboxHG: maxRelYG - minRelYG,
     bodyHalfWG,
     bodyTopG,
     bodyBotG,
+    originInBoxXG: -minRelXG,
+    originInBoxYG: -minRelYG,
     pins: [],
     relPins,
   };
@@ -623,6 +691,220 @@ function choosePaperSize(maxXG: number, maxYG: number): {
   };
 }
 
+function outwardStep(pin: SchematicPlacedPin, dist = 1): { xG: number; yG: number } {
+  if (pin.side === 'EAST') return { xG: pin.tipXG + dist, yG: pin.tipYG };
+  if (pin.side === 'WEST') return { xG: pin.tipXG - dist, yG: pin.tipYG };
+  if (pin.side === 'NORTH') return { xG: pin.tipXG, yG: pin.tipYG - dist };
+  return { xG: pin.tipXG, yG: pin.tipYG + dist };
+}
+
+interface GridBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function segmentHitsAnyBox(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  boxes: GridBox[]
+): boolean {
+  const minX = Math.min(ax, bx);
+  const maxX = Math.max(ax, bx);
+  const minY = Math.min(ay, by);
+  const maxY = Math.max(ay, by);
+  for (const box of boxes) {
+    if (ax === bx) {
+      // Vertical segment
+      if (ax >= box.x1 && ax <= box.x2 && maxY >= box.y1 && minY <= box.y2) {
+        return true;
+      }
+    } else if (ay === by) {
+      // Horizontal segment
+      if (ay >= box.y1 && ay <= box.y2 && maxX >= box.x1 && minX <= box.x2) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function findObstacleFreeOrthogonalPath(
+  start: { xG: number; yG: number },
+  goal: { xG: number; yG: number },
+  boxes: GridBox[],
+  bounds: { minX: number; maxX: number; minY: number; maxY: number },
+  otherVSpans: Map<number, Array<[number, number]>>,
+  otherHSpans: Map<number, Array<[number, number]>>
+): Array<{ xG: number; yG: number }> {
+  if (start.xG === goal.xG && start.yG === goal.yG) return [start];
+
+  const isBlocked = (x: number, y: number): boolean => {
+    if (x === start.xG && y === start.yG) return false;
+    if (x === goal.xG && y === goal.yG) return false;
+    for (const b of boxes) {
+      if (x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2) return true;
+    }
+    return false;
+  };
+
+  const overlapsOtherEdge = (x1: number, y1: number, x2: number, y2: number): boolean => {
+    if (x1 === x2) {
+      const spans = otherVSpans.get(x1);
+      if (!spans) return false;
+      const lo = Math.min(y1, y2);
+      const hi = Math.max(y1, y2);
+      return spans.some(([a, b]) => Math.max(lo, a) <= Math.min(hi, b));
+    }
+    const spans = otherHSpans.get(y1);
+    if (!spans) return false;
+    const lo = Math.min(x1, x2);
+    const hi = Math.max(x1, x2);
+    return spans.some(([a, b]) => Math.max(lo, a) <= Math.min(hi, b));
+  };
+
+  // Minimum-bend Dijkstra over integer schematic grid
+  const W = bounds.maxX - bounds.minX + 1;
+  const H = bounds.maxY - bounds.minY + 1;
+  const totalStates = W * H * 2;
+  if (W <= 0 || H <= 0 || totalStates > 120000) {
+    const midX = Math.round((start.xG + goal.xG) / 2);
+    return enforceOrthogonalGridPath([
+      start,
+      { xG: midX, yG: start.yG },
+      { xG: midX, yG: goal.yG },
+      goal,
+    ]);
+  }
+
+  const INF = 1e9;
+  const dist = new Int32Array(totalStates).fill(INF);
+  const parent = new Int32Array(totalStates).fill(-1);
+  const visited = new Uint8Array(totalStates);
+
+  const encode = (x: number, y: number, dir: number) =>
+    ((y - bounds.minY) * W + (x - bounds.minX)) * 2 + dir;
+
+  const queueX: number[] = [];
+  const queueY: number[] = [];
+  const queueDir: number[] = [];
+  const queueCost: number[] = [];
+
+  for (const d of [0, 1]) {
+    const idx = encode(start.xG, start.yG, d);
+    dist[idx] = 0;
+    queueX.push(start.xG);
+    queueY.push(start.yG);
+    queueDir.push(d);
+    queueCost.push(0);
+  }
+
+  const heap: number[] = [0, 1];
+  const pushHeap = (nodeIdx: number) => {
+    heap.push(nodeIdx);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (queueCost[heap[p]] <= queueCost[heap[i]]) break;
+      const tmp = heap[p];
+      heap[p] = heap[i];
+      heap[i] = tmp;
+      i = p;
+    }
+  };
+  const popHeap = (): number => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let best = i;
+        const l = i * 2 + 1;
+        const r = i * 2 + 2;
+        if (l < heap.length && queueCost[heap[l]] < queueCost[heap[best]]) best = l;
+        if (r < heap.length && queueCost[heap[r]] < queueCost[heap[best]]) best = r;
+        if (best === i) break;
+        const tmp = heap[i];
+        heap[i] = heap[best];
+        heap[best] = tmp;
+        i = best;
+      }
+    }
+    return top;
+  };
+
+  const dirs = [
+    { dx: 1, dy: 0, axis: 0 },
+    { dx: -1, dy: 0, axis: 0 },
+    { dx: 0, dy: 1, axis: 1 },
+    { dx: 0, dy: -1, axis: 1 },
+  ];
+
+  let foundState = -1;
+  while (heap.length > 0) {
+    const qIdx = popHeap();
+    const cx = queueX[qIdx];
+    const cy = queueY[qIdx];
+    const cDir = queueDir[qIdx];
+    const state = encode(cx, cy, cDir);
+    if (visited[state]) continue;
+    visited[state] = 1;
+
+    if (cx === goal.xG && cy === goal.yG) {
+      foundState = state;
+      break;
+    }
+
+    const baseCost = dist[state];
+    for (const d of dirs) {
+      const nx = cx + d.dx;
+      const ny = cy + d.dy;
+      if (nx < bounds.minX || nx > bounds.maxX || ny < bounds.minY || ny > bounds.maxY) continue;
+      if (isBlocked(nx, ny)) continue;
+      const nState = encode(nx, ny, d.axis);
+      if (visited[nState]) continue;
+      const overlapPenalty = overlapsOtherEdge(cx, cy, nx, ny) ? 5000 : 0;
+      const stepCost = baseCost + 1 + (d.axis === cDir ? 0 : 15) + overlapPenalty;
+      if (stepCost < dist[nState]) {
+        dist[nState] = stepCost;
+        parent[nState] = state;
+        const nq = queueX.length;
+        queueX.push(nx);
+        queueY.push(ny);
+        queueDir.push(d.axis);
+        queueCost.push(stepCost);
+        pushHeap(nq);
+      }
+    }
+  }
+
+  if (foundState === -1) {
+    const midX = Math.round((start.xG + goal.xG) / 2);
+    return enforceOrthogonalGridPath([
+      start,
+      { xG: midX, yG: start.yG },
+      { xG: midX, yG: goal.yG },
+      goal,
+    ]);
+  }
+
+  const rev: Array<{ xG: number; yG: number }> = [];
+  let cur = foundState;
+  while (cur !== -1) {
+    const cell = cur >> 1;
+    const xG = (cell % W) + bounds.minX;
+    const yG = Math.floor(cell / W) + bounds.minY;
+    rev.push({ xG, yG });
+    cur = parent[cur];
+  }
+  rev.reverse();
+  return enforceOrthogonalGridPath(rev);
+}
+
 /**
  * Computes a complete KiCad-aligned schematic layout using ELK layered orthogonal routing,
  * standard IEEE/IEC `schematic-symbols`, power/ground decomposition, and automatic T-junction detection.
@@ -633,6 +915,14 @@ export async function computeSchematicLayoutAsync(
 ): Promise<ComputedSchematic> {
   const netMap = new Map<string, NetOverlay>();
   project.nets.forEach((n) => netMap.set(n.id, n));
+
+  // Reconcile pin nets against physical copper trace endpoints and vias (top/bottom cross-layer)
+  const reconciledBoard = reconcilePinNetsFromTracesAndVias(
+    project.components,
+    project.traces || [],
+    project.vias || [],
+    project.nets
+  );
 
   // Deduplicate KiCad Reference designators deterministically while preserving display
   const usedRefs = new Set<string>();
@@ -651,7 +941,7 @@ export async function computeSchematicLayoutAsync(
   };
 
   // Sort deterministically: connectors/inputs -> ICs -> passives
-  const sortedComps = [...project.components].sort((a, b) => {
+  const sortedComps = [...reconciledBoard.components].sort((a, b) => {
     const rank = (c: DetectedComponent) =>
       c.category === 'connector' ? 0 : c.category === 'ic' ? 1 : 2;
     return rank(a) - rank(b) || a.designator.localeCompare(b.designator);
@@ -753,13 +1043,11 @@ export async function computeSchematicLayoutAsync(
       const tpl = templates[tplIdx];
       const wPx = tpl.bboxWG * GRID_PX;
       const hPx = tpl.bboxHG * GRID_PX;
-      const centerLocalXPx = wPx / 2;
-      const centerLocalYPx = hPx / 2;
 
       const ports: ElkPort[] = tpl.relPins.map((rp, pinIdx) => ({
         id: `n_${tplIdx}_p_${pinIdx}`,
-        x: centerLocalXPx + rp.localTipXG * GRID_PX,
-        y: centerLocalYPx + rp.localTipYG * GRID_PX,
+        x: (tpl.originInBoxXG + rp.localTipXG) * GRID_PX,
+        y: (tpl.originInBoxYG + rp.localTipYG) * GRID_PX,
         width: 1,
         height: 1,
         layoutOptions: {
@@ -788,10 +1076,15 @@ export async function computeSchematicLayoutAsync(
     for (const netId of routedNets) {
       const conns = netConnections.get(netId) || [];
       if (conns.length < 2) continue;
-      // Pick anchor: prefer EAST/output pin on an IC/connector if available
+      // Pick anchor: prefer connector EAST output or IC EAST output, else passive EAST
       const ordered = [...conns].sort((a, b) => {
         const score = (c: (typeof conns)[number]) =>
-          (c.side === 'EAST' ? 0 : 1) + (templates[c.tplIdx].kind === 'ic' ? 0 : 2);
+          (c.side === 'EAST' ? 0 : 2) +
+          (templates[c.tplIdx].kind === 'connector'
+            ? 0
+            : templates[c.tplIdx].kind === 'ic'
+              ? 1
+              : 3);
         return score(a) - score(b);
       });
       const anchor = ordered[0];
@@ -838,11 +1131,12 @@ export async function computeSchematicLayoutAsync(
       for (const child of laidOut.children || []) {
         const tplIdx = Number(child.id.replace('node_', ''));
         const tpl = templates[tplIdx];
-        const rawCenterXPx = (child.x ?? 0) + (tpl.bboxWG * GRID_PX) / 2;
-        const rawCenterYPx = (child.y ?? 0) + (tpl.bboxHG * GRID_PX) / 2;
-        const cxG = Math.max(8, Math.round(rawCenterXPx / GRID_PX) + 4);
-        const cyG = Math.max(6, Math.round(rawCenterYPx / GRID_PX) + 4);
-        nodeOriginGrid.set(tplIdx, { cxG, cyG });
+        const nodeLeftG = Math.round((child.x ?? 0) / GRID_PX) + 4;
+        const nodeTopG = Math.round((child.y ?? 0) / GRID_PX) + 4;
+        nodeOriginGrid.set(tplIdx, {
+          cxG: nodeLeftG + tpl.originInBoxXG,
+          cyG: nodeTopG + tpl.originInBoxYG,
+        });
       }
 
       for (const edge of laidOut.edges || []) {
@@ -861,19 +1155,19 @@ export async function computeSchematicLayoutAsync(
       }
     } catch {
       // Deterministic grid fallback if ELK fails
-      let curXG = 12;
+      let curXG = 10;
       let curYG = 10;
       let maxRowH = 0;
       for (const tplIdx of wiredIndices) {
         const tpl = templates[tplIdx];
         if (curXG + tpl.bboxWG > 140) {
-          curXG = 12;
+          curXG = 10;
           curYG += maxRowH + 8;
           maxRowH = 0;
         }
         nodeOriginGrid.set(tplIdx, {
-          cxG: curXG + Math.ceil(tpl.bboxWG / 2),
-          cyG: curYG + Math.ceil(tpl.bboxHG / 2),
+          cxG: curXG + tpl.originInBoxXG,
+          cyG: curYG + tpl.originInBoxYG,
         });
         curXG += tpl.bboxWG + 10;
         maxRowH = Math.max(maxRowH, tpl.bboxHG);
@@ -886,8 +1180,8 @@ export async function computeSchematicLayoutAsync(
   let maxWiredRightG = 60;
   for (const [tplIdx, pos] of nodeOriginGrid.entries()) {
     const tpl = templates[tplIdx];
-    const rightG = pos.cxG + Math.ceil(tpl.bboxWG / 2);
-    const botG = pos.cyG + Math.ceil(tpl.bboxHG / 2);
+    const rightG = pos.cxG - tpl.originInBoxXG + tpl.bboxWG;
+    const botG = pos.cyG - tpl.originInBoxYG + tpl.bboxHG;
     if (rightG > maxWiredRightG) maxWiredRightG = rightG;
     if (botG > maxWiredBottomG) maxWiredBottomG = botG;
   }
@@ -901,9 +1195,6 @@ export async function computeSchematicLayoutAsync(
 
     for (const tplIdx of unconnectedIndices) {
       const tpl = templates[tplIdx];
-      const halfWG = Math.ceil(tpl.bboxWG / 2);
-      const halfHG = Math.ceil(tpl.bboxHG / 2);
-
       if (curXG + tpl.bboxWG + 4 > targetRowMaxXG) {
         curXG = 10;
         curYG += Math.max(rowMaxHG, 6) + 4;
@@ -911,8 +1202,8 @@ export async function computeSchematicLayoutAsync(
       }
 
       nodeOriginGrid.set(tplIdx, {
-        cxG: curXG + halfWG,
-        cyG: curYG + halfHG,
+        cxG: curXG + tpl.originInBoxXG,
+        cyG: curYG + tpl.originInBoxYG,
       });
       curXG += tpl.bboxWG + 6;
       rowMaxHG = Math.max(rowMaxHG, tpl.bboxHG);
@@ -944,9 +1235,6 @@ export async function computeSchematicLayoutAsync(
       };
     });
 
-    const minPinX = Math.min(...pins.map((p) => p.tipXG));
-    const minPinY = Math.min(...pins.map((p) => p.tipYG), pos.cyG + tpl.bodyTopG);
-
     return {
       comp: tpl.comp,
       kicadRef: tpl.kicadRef,
@@ -956,18 +1244,42 @@ export async function computeSchematicLayoutAsync(
       tscircuitSymbolKey: tpl.tscircuitSymbolKey,
       cxG: pos.cxG,
       cyG: pos.cyG,
-      bboxXG: minPinX,
-      bboxYG: minPinY,
+      bboxXG: pos.cxG - tpl.originInBoxXG,
+      bboxYG: pos.cyG - tpl.originInBoxYG,
       bboxWG: tpl.bboxWG,
       bboxHG: tpl.bboxHG,
       bodyHalfWG: tpl.bodyHalfWG,
       bodyTopG: tpl.bodyTopG,
       bodyBotG: tpl.bodyBotG,
+      originInBoxXG: tpl.originInBoxXG,
+      originInBoxYG: tpl.originInBoxYG,
       pins,
     };
   });
 
-  // Build orthogonal wire segments from ELK sections (snapped strictly to exact pin tips & grid)
+  // Build keepout boxes covering every symbol body + pin column so wires never overlap graphics or sibling pins
+  const keepoutBoxes: GridBox[] = placedSymbols.map((s) => ({
+    x1: s.bboxXG,
+    y1: s.bboxYG,
+    x2: s.bboxXG + s.bboxWG,
+    y2: s.bboxYG + s.bboxHG,
+  }));
+
+  let gridMinX = 2;
+  let gridMinY = 2;
+  let gridMaxX = 80;
+  let gridMaxY = 60;
+  for (const s of placedSymbols) {
+    gridMinX = Math.min(gridMinX, s.bboxXG - 6);
+    gridMinY = Math.min(gridMinY, s.bboxYG - 6);
+    gridMaxX = Math.max(gridMaxX, s.bboxXG + s.bboxWG + 10);
+    gridMaxY = Math.max(gridMaxY, s.bboxYG + s.bboxHG + 10);
+  }
+  gridMinX = Math.max(1, gridMinX);
+  gridMinY = Math.max(1, gridMinY);
+  const routeBounds = { minX: gridMinX, maxX: gridMaxX, minY: gridMinY, maxY: gridMaxY };
+
+  // Build orthogonal wire segments from ELK sections (snapped strictly to pin exit stubs & clear of boxes/other nets)
   const wires: SchematicWireSegment[] = [];
   const wireKeySet = new Set<string>();
   const pushSegment = (
@@ -998,32 +1310,128 @@ export async function computeSchematicLayoutAsync(
     });
   };
 
-  for (const edge of routedEdgePaths) {
-    const srcPin = placedSymbols[edge.srcTplIdx]?.pins[edge.srcPinIdx];
-    const dstPin = placedSymbols[edge.dstTplIdx]?.pins[edge.dstPinIdx];
-    if (!srcPin || !dstPin) continue;
+  const getOtherNetSpans = (netId: string) => {
+    const otherVSpans = new Map<number, Array<[number, number]>>();
+    const otherHSpans = new Map<number, Array<[number, number]>>();
+    for (const w of wires) {
+      if (w.netId === netId) continue;
+      if (w.x1G === w.x2G) {
+        const list = otherVSpans.get(w.x1G) || [];
+        list.push([Math.min(w.y1G, w.y2G), Math.max(w.y1G, w.y2G)]);
+        otherVSpans.set(w.x1G, list);
+      } else if (w.y1G === w.y2G) {
+        const list = otherHSpans.get(w.y1G) || [];
+        list.push([Math.min(w.x1G, w.x2G), Math.max(w.x1G, w.x2G)]);
+        otherHSpans.set(w.y1G, list);
+      }
+    }
+    return { otherVSpans, otherHSpans };
+  };
 
-    // Offset ELK raw bends to align with snapped grid + +4 padding we added to node positions
-    const midBendsG =
-      edge.rawBendsPx.length > 2
-        ? edge.rawBendsPx.slice(1, -1).map((b) => ({
+  const pathHasOtherNetOverlap = (
+    pts: Array<{ xG: number; yG: number }>,
+    otherVSpans: Map<number, Array<[number, number]>>,
+    otherHSpans: Map<number, Array<[number, number]>>
+  ): boolean => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      if (a.xG === b.xG) {
+        const spans = otherVSpans.get(a.xG);
+        if (spans) {
+          const lo = Math.min(a.yG, b.yG);
+          const hi = Math.max(a.yG, b.yG);
+          if (spans.some(([s0, s1]) => Math.max(lo, s0) <= Math.min(hi, s1))) return true;
+        }
+      } else if (a.yG === b.yG) {
+        const spans = otherHSpans.get(a.yG);
+        if (spans) {
+          const lo = Math.min(a.xG, b.xG);
+          const hi = Math.max(a.xG, b.xG);
+          if (spans.some(([s0, s1]) => Math.max(lo, s0) <= Math.min(hi, s1))) return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  const commitPinToPinRoute = (
+    netId: string,
+    srcPin: SchematicPlacedPin,
+    dstPin: SchematicPlacedPin,
+    rawBendsPx: Array<{ x: number; y: number }>
+  ) => {
+    const srcStart = { xG: srcPin.tipXG, yG: srcPin.tipYG };
+    const dstEnd = { xG: dstPin.tipXG, yG: dstPin.tipYG };
+    const sOut = outwardStep(srcPin, 1);
+    const dOut = outwardStep(dstPin, 1);
+    const { otherVSpans, otherHSpans } = getOtherNetSpans(netId);
+
+    const rawMidBendsG =
+      rawBendsPx.length > 2
+        ? rawBendsPx.slice(1, -1).map((b) => ({
             xG: Math.round(b.x / GRID_PX) + 4,
             yG: Math.round(b.y / GRID_PX) + 4,
           }))
         : [];
 
-    const fullPts = enforceOrthogonalGridPath([
-      { xG: srcPin.tipXG, yG: srcPin.tipYG },
-      ...midBendsG,
-      { xG: dstPin.tipXG, yG: dstPin.tipYG },
-    ]);
+    // Filter out any ELK bends that pull backwards behind sOut / dOut into pin stubs
+    const validMidBends = rawMidBendsG.filter((b) => {
+      if (srcPin.side === 'EAST' && b.xG < sOut.xG && b.yG === srcPin.tipYG) return false;
+      if (srcPin.side === 'WEST' && b.xG > sOut.xG && b.yG === srcPin.tipYG) return false;
+      if (dstPin.side === 'EAST' && b.xG < dOut.xG && b.yG === dstPin.tipYG) return false;
+      if (dstPin.side === 'WEST' && b.xG > dOut.xG && b.yG === dstPin.tipYG) return false;
+      return true;
+    });
 
-    for (let i = 0; i < fullPts.length - 1; i++) {
-      pushSegment(edge.netId, fullPts[i].xG, fullPts[i].yG, fullPts[i + 1].xG, fullPts[i + 1].yG);
+    const candidateMid = enforceOrthogonalGridPath([sOut, ...validMidBends, dOut]);
+    let needsDetour = pathHasOtherNetOverlap(
+      enforceOrthogonalGridPath([srcStart, ...candidateMid, dstEnd]),
+      otherVSpans,
+      otherHSpans
+    );
+    if (!needsDetour) {
+      for (let i = 0; i < candidateMid.length - 1; i++) {
+        if (
+          segmentHitsAnyBox(
+            candidateMid[i].xG,
+            candidateMid[i].yG,
+            candidateMid[i + 1].xG,
+            candidateMid[i + 1].yG,
+            keepoutBoxes
+          )
+        ) {
+          needsDetour = true;
+          break;
+        }
+      }
     }
+
+    const innerRoute = needsDetour
+      ? findObstacleFreeOrthogonalPath(
+          sOut,
+          dOut,
+          keepoutBoxes,
+          routeBounds,
+          otherVSpans,
+          otherHSpans
+        )
+      : candidateMid;
+
+    const fullPts = enforceOrthogonalGridPath([srcStart, ...innerRoute, dstEnd]);
+    for (let i = 0; i < fullPts.length - 1; i++) {
+      pushSegment(netId, fullPts[i].xG, fullPts[i].yG, fullPts[i + 1].xG, fullPts[i + 1].yG);
+    }
+  };
+
+  for (const edge of routedEdgePaths) {
+    const srcPin = placedSymbols[edge.srcTplIdx]?.pins[edge.srcPinIdx];
+    const dstPin = placedSymbols[edge.dstTplIdx]?.pins[edge.dstPinIdx];
+    if (!srcPin || !dstPin) continue;
+    commitPinToPinRoute(edge.netId, srcPin, dstPin, edge.rawBendsPx);
   }
 
-  // Fallback orthogonal L/Z routing for any routed net edge ELK skipped (e.g. if ELK fallback used)
+  // Fallback orthogonal routing for any routed net edge ELK skipped (e.g. if ELK fallback used)
   for (const netId of routedNets) {
     const conns = netConnections.get(netId) || [];
     if (conns.length < 2) continue;
@@ -1035,16 +1443,7 @@ export async function computeSchematicLayoutAsync(
     for (let i = 1; i < conns.length; i++) {
       const pi = placedSymbols[conns[i].tplIdx]?.pins[conns[i].pinIdx];
       if (!pi) continue;
-      const midXG = Math.round((p0.tipXG + pi.tipXG) / 2);
-      const pts = enforceOrthogonalGridPath([
-        { xG: p0.tipXG, yG: p0.tipYG },
-        { xG: midXG, yG: p0.tipYG },
-        { xG: midXG, yG: pi.tipYG },
-        { xG: pi.tipXG, yG: pi.tipYG },
-      ]);
-      for (let k = 0; k < pts.length - 1; k++) {
-        pushSegment(netId, pts[k].xG, pts[k].yG, pts[k + 1].xG, pts[k + 1].yG);
-      }
+      commitPinToPinRoute(netId, p0, pi, []);
     }
   }
 

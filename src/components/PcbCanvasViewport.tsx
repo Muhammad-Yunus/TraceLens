@@ -97,6 +97,9 @@ interface PcbCanvasViewportProps {
   ) => void;
   onUpdateComponentLabelOffset: (id: string, labelOffset: Point2D | undefined) => void;
   onMoveComponentPin: (compId: string, pinId: string, x: number, y: number) => void;
+  placingPinForComponentId?: string | null;
+  onAddComponentPin?: (compId: string, coords: Point2D) => void;
+  onCancelPlacePinMode?: () => void;
   onCommitTrace: (params: {
     points: Point2D[];
     side: BoardSide;
@@ -201,6 +204,9 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       onUpdateComponentBbox,
       onUpdateComponentLabelOffset,
       onMoveComponentPin,
+      placingPinForComponentId,
+      onAddComponentPin,
+      onCancelPlacePinMode,
       onCommitTrace,
       onAddVia,
       onRelocateVia,
@@ -533,14 +539,15 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
 
     // Hit testing helpers
     const findPinAt = useCallback(
-      (pt: Point2D, tolerance = 11) => {
+      (pt: Point2D, tolerance = 11, allowOppositeLayer = false) => {
         if (!visibility.showParts) return null;
         const scaledTol =
           (tolerance * pinBoardScale) / Math.max(0.45, Math.min(1.5, zoom));
         for (const comp of components) {
           if (comp.visible === false) continue;
-          if (viewMode !== 'xray' && comp.side !== activeLayer) continue;
+          const sameLayerOrXray = viewMode === 'xray' || comp.side === activeLayer;
           for (const pin of comp.pins) {
+            if (!sameLayerOrXray && !allowOppositeLayer && !pin.isThroughHole) continue;
             if (Math.hypot(pin.x - pt.x, pin.y - pt.y) <= scaledTol) {
               return { comp, pin };
             }
@@ -766,6 +773,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           setBlockDrag(null);
           setDragState(null);
           setAutoTracePreview(null);
+          onCancelPlacePinMode?.();
         }
       };
 
@@ -792,6 +800,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       toolMode,
       commitCurrentTrace,
       autoTracePreview,
+      onCancelPlacePinMode,
     ]);
 
     // Canvas Render Loop
@@ -1284,6 +1293,26 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         ctx.restore();
       }
 
+      // 10. Ghost Pin Preview when placing a missing pin on a selected component
+      if (placingPinForComponentId && !dragState) {
+        const pinR = Math.max(6 * pinBoardScale, 4.5 / zoom);
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(cursorBoardPos.x, cursorBoardPos.y, pinR, 0, Math.PI * 2);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, 1.6 / zoom);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cursorBoardPos.x, cursorBoardPos.y, pinR * 1.45, 0, Math.PI * 2);
+        ctx.setLineDash([4 / zoom, 3 / zoom]);
+        ctx.strokeStyle = '#F59E0B';
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.restore();
     }, [
       boardWidth,
@@ -1306,6 +1335,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       vias,
       fiducials,
       toolMode,
+      placingPinForComponentId,
       selectedComponentId,
       selectedPinId,
       selectedViaId,
@@ -1391,6 +1421,13 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         return;
       }
 
+      if (placingPinForComponentId && onAddComponentPin) {
+        const hitVia = findViaAt(pt);
+        const snapPt = hitVia ? { x: hitVia.x, y: hitVia.y } : pt;
+        onAddComponentPin(placingPinForComponentId, snapPt);
+        return;
+      }
+
       if (toolMode === 'component_box') {
         setBoxDrag({ start: pt, current: pt });
         return;
@@ -1415,45 +1452,34 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       }
 
       if (toolMode === 'trace') {
-        const hitPin = findPinAt(pt);
+        const hitPin = findPinAt(pt, 11, true);
         const hitVia = findViaAt(pt);
         const snapPt = hitPin
           ? { x: hitPin.pin.x, y: hitPin.pin.y }
           : hitVia
             ? { x: hitVia.x, y: hitVia.y }
             : pt;
+        const targetNet = hitPin?.pin.netId ?? hitVia?.netId ?? null;
 
         if (!activeTrace) {
           setActiveTrace({
             points: [snapPt],
-            netId: hitPin?.pin.netId ?? hitVia?.netId ?? selectedNetId,
+            netId: targetNet ?? selectedNetId,
             startPinId: hitPin?.pin.id,
           });
         } else {
           const nextPts = [...activeTrace.points, snapPt];
           // If user clicks an existing pin or via, finish & commit trace segment!
-          if (hitPin) {
+          if (hitPin || hitVia) {
             onCommitTrace({
               points: nextPts,
               side: activeLayer,
-              netId: activeTrace.netId ?? hitPin.pin.netId ?? selectedNetId,
+              netId: activeTrace.netId ?? targetNet ?? selectedNetId,
               startPinId: activeTrace.startPinId,
-              endPinId: hitPin.pin.id,
+              endPinId: hitPin?.pin.id,
               mergeWithNetId:
-                activeTrace.netId && hitPin.pin.netId && activeTrace.netId !== hitPin.pin.netId
-                  ? hitPin.pin.netId
-                  : undefined,
-            });
-            setActiveTrace(null);
-          } else if (hitVia) {
-            onCommitTrace({
-              points: nextPts,
-              side: activeLayer,
-              netId: activeTrace.netId ?? hitVia.netId ?? selectedNetId,
-              startPinId: activeTrace.startPinId,
-              mergeWithNetId:
-                activeTrace.netId && hitVia.netId && activeTrace.netId !== hitVia.netId
-                  ? hitVia.netId
+                activeTrace.netId && targetNet && activeTrace.netId !== targetNet
+                  ? targetNet
                   : undefined,
             });
             setActiveTrace(null);
@@ -1478,7 +1504,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           });
           return;
         }
-        const hitPin = findPinAt(pt);
+        const hitPin = findPinAt(pt, 11, true);
         const hitTrace = hitPin ? null : findTraceAt(pt);
         const snapPt = hitPin ? { x: hitPin.pin.x, y: hitPin.pin.y } : pt;
         const resolvedNet = hitPin?.pin.netId ?? hitTrace?.netId ?? selectedNetId;
@@ -2017,9 +2043,11 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           className={`w-full h-full block ${
             isPanning || spaceDown
               ? 'cursor-grab active:cursor-grabbing'
-              : toolMode === 'select'
-                ? 'cursor-default'
-                : 'cursor-crosshair'
+              : placingPinForComponentId
+                ? 'cursor-crosshair'
+                : toolMode === 'select'
+                  ? 'cursor-default'
+                  : 'cursor-crosshair'
           }`}
         />
 
@@ -2183,7 +2211,27 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           </div>
         )}
 
-        {toolMode === 'via' && !selectedViaId && !activeTrace && !autoTracePreview && (
+        {placingPinForComponentId && !activeTrace && !autoTracePreview && toolMode !== 'fiducial' && (() => {
+          const targetComp = components.find((c) => c.id === placingPinForComponentId);
+          if (!targetComp) return null;
+          return (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-[#F6D58E] dark:border-amber-500/50 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-3 text-xs whitespace-nowrap">
+              <Crosshair className="w-3.5 h-3.5 text-[#D97706] dark:text-amber-400 shrink-0" />
+              <span className="font-mono text-[#7A4A0B] dark:text-amber-200">
+                Click pad on PCB to place Pin for <strong>{targetComp.designator}</strong> (snaps to Via)
+              </span>
+              <button
+                type="button"
+                onClick={() => onCancelPlacePinMode?.()}
+                className="px-2 py-0.5 rounded bg-[#EFF3FA] dark:bg-[#1F2937] text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          );
+        })()}
+
+        {toolMode === 'via' && !selectedViaId && !activeTrace && !autoTracePreview && !placingPinForComponentId && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-[#A9C9FF] dark:border-cyan-500/40 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-2.5 text-xs whitespace-nowrap">
             <CircleDot className="w-3.5 h-3.5 text-[#2E5AAC] dark:text-cyan-400 shrink-0" />
             <span className="font-mono text-[#234EA3] dark:text-cyan-300">

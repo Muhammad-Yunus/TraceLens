@@ -63,6 +63,7 @@ import {
   layoutPinsAroundBbox,
   normalizeCategory,
   normalizePinType,
+  reconcilePinNetsFromTracesAndVias,
   syncThroughHolePinVias,
 } from './componentGeometry';
 import {
@@ -1372,7 +1373,17 @@ export function parseAndMergeNetlistJson(
     }
   }
 
-  const synced = syncThroughHolePinVias(nextComponents, nextVias, DEFAULT_VIA_DIAMETER);
+  const reconciled = reconcilePinNetsFromTracesAndVias(
+    nextComponents,
+    nextTraces,
+    nextVias,
+    nextNets
+  );
+  const synced = syncThroughHolePinVias(
+    reconciled.components,
+    reconciled.vias,
+    DEFAULT_VIA_DIAMETER
+  );
 
   return {
     nextBoard: {
