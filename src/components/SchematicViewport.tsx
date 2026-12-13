@@ -386,6 +386,10 @@ export const SchematicViewport: React.FC<SchematicViewportProps> = ({
   }, [layout]);
 
   useEffect(() => {
+    hasAutoFittedRef.current = false;
+  }, [projectName, wiringMode]);
+
+  useEffect(() => {
     if (layout && layout.symbols.length > 0 && !hasAutoFittedRef.current) {
       hasAutoFittedRef.current = true;
       requestAnimationFrame(() => handleFitToSheet());
