@@ -22,11 +22,17 @@ import {
   EyeOff,
   Group,
   Crosshair,
+  Layers,
+  ShieldCheck,
+  ShieldOff,
+  RefreshCw,
+  PaintBucket,
 } from 'lucide-react';
 import {
   AuditReport,
   BoardSide,
   ComponentCategory,
+  CopperZone,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
   NetOverlay,
@@ -38,16 +44,19 @@ import {
   TraceSegment,
   ViaPoint,
 } from '../types/pcb';
+import { inspectCopperZoneCollisions, ZoneCollisionItem } from '../utils/componentGeometry';
 
 interface RightInspectorProps {
   components: DetectedComponent[];
   vias: ViaPoint[];
   traces: TraceSegment[];
+  zones: CopperZone[];
   tracesCount: number;
   selectedComponent: DetectedComponent | null;
   selectedPinId: string | null;
   selectedVia: ViaPoint | null;
   selectedTrace: TraceSegment | null;
+  selectedZone: CopperZone | null;
   selectedComponentIds: string[];
   selectedViaIds: string[];
   selectedTraceIds: string[];
@@ -71,6 +80,7 @@ interface RightInspectorProps {
   onSelectPin: (pinId: string | null) => void;
   onSelectVia: (id: string | null) => void;
   onSelectTrace: (traceId: string | null) => void;
+  onSelectZone: (zoneId: string | null) => void;
   onUpdateComponent: (id: string, patch: Partial<DetectedComponent>) => void;
   onToggleComponentVisibility: (id: string) => void;
   onToggleViaVisibility: (viaId: string) => void;
@@ -91,6 +101,14 @@ interface RightInspectorProps {
   onApplyTraceWidthToNet: (netId: string, width: number) => void;
   onDeleteTrace: (traceId: string) => void;
   onCreateNetForTrace: (traceId: string, netName: string) => void;
+  onUpdateZone: (zoneId: string, patch: Partial<CopperZone>) => void;
+  onToggleZoneVisibility: (zoneId: string) => void;
+  onDeleteZone: (zoneId: string) => void;
+  onCreateNetForZone: (zoneId: string, netName: string) => void;
+  onToggleZoneCollisionItem: (zoneId: string, item: ZoneCollisionItem, connect: boolean) => void;
+  onRescanZoneCollisions: (zoneId: string) => void;
+  onActivateDrawZoneTool: () => void;
+  onActivateDetectZoneTool: () => void;
   onClearBlockSelection: () => void;
   onBatchAssignBlockNet: (netId: string) => void;
   onBatchCreateNetForBlock: (netName: string) => void;
@@ -125,11 +143,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   components,
   vias,
   traces,
+  zones,
   tracesCount,
   selectedComponent,
   selectedPinId,
   selectedVia,
   selectedTrace,
+  selectedZone,
   selectedComponentIds,
   selectedViaIds,
   selectedTraceIds,
@@ -153,6 +173,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onSelectPin,
   onSelectVia,
   onSelectTrace,
+  onSelectZone,
   onUpdateComponent,
   onToggleComponentVisibility,
   onToggleViaVisibility,
@@ -169,6 +190,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onApplyTraceWidthToNet,
   onDeleteTrace,
   onCreateNetForTrace,
+  onUpdateZone,
+  onToggleZoneVisibility,
+  onDeleteZone,
+  onCreateNetForZone,
+  onToggleZoneCollisionItem,
+  onRescanZoneCollisions,
+  onActivateDrawZoneTool,
+  onActivateDetectZoneTool,
   onClearBlockSelection,
   onBatchAssignBlockNet,
   onBatchCreateNetForBlock,
@@ -187,6 +216,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const [logExpanded, setLogExpanded] = useState(true);
   const [newTraceNetName, setNewTraceNetName] = useState('');
   const [creatingTraceNet, setCreatingTraceNet] = useState(false);
+  const [newZoneNetName, setNewZoneNetName] = useState('');
+  const [creatingZoneNet, setCreatingZoneNet] = useState(false);
   const [blockNetId, setBlockNetId] = useState('');
   const [newBlockNetName, setNewBlockNetName] = useState('');
   const [creatingBlockNet, setCreatingBlockNet] = useState(false);
@@ -203,6 +234,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     setCreatingTraceNet(false);
     setNewTraceNetName('');
   }, [selectedTrace?.id]);
+
+  useEffect(() => {
+    setCreatingZoneNet(false);
+    setNewZoneNetName('');
+  }, [selectedZone?.id]);
 
   useEffect(() => {
     if (totalBlockSelected === 0) {
@@ -1562,6 +1598,300 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               </div>
             );
           })()
+        ) : selectedZone ? (
+          /* Selected Ground Plane / Copper Zone Properties & Via Collision Matrix */
+          (() => {
+            const zoneNet = nets.find((n) => n.id === selectedZone.netId);
+            const collisions = inspectCopperZoneCollisions(selectedZone, components, vias);
+            const connectedCount = collisions.filter((c) => c.status === 'connected').length;
+            const isolatedCount = collisions.length - connectedCount;
+
+            return (
+              <div className="p-3.5 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onSelectZone(null)}
+                      className="text-[11px] text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200"
+                    >
+                      All Parts
+                    </button>
+                    <span className="text-[#CBD5E7] dark:text-slate-600 text-xs">/</span>
+                    <span className="font-mono text-xs font-semibold text-[#047857] dark:text-emerald-300 truncate flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {selectedZone.label || zoneNet?.name || 'COPPER ZONE'} ·{' '}
+                        {selectedZone.side.toUpperCase()}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onToggleZoneVisibility(selectedZone.id)}
+                      title={selectedZone.visible === false ? 'Show copper zone' : 'Hide copper zone'}
+                      className="p-1.5 rounded-md text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200 hover:bg-[#EFF3FA] dark:hover:bg-[#1F2937]"
+                    >
+                      {selectedZone.visible === false ? (
+                        <EyeOff className="w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-500" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteZone(selectedZone.id)}
+                      title="Delete Copper Zone (Del)"
+                      className="flex items-center gap-1 px-2 py-1 rounded-md text-[#9F1239] dark:text-rose-300 bg-[#FFE8EE] dark:bg-rose-500/15 border border-[#F8BBD0] dark:border-rose-500/40 hover:bg-[#FFD6E0] dark:hover:bg-rose-500/25 text-[11px] font-medium"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Assigned Net */}
+                <div className="p-2.5 bg-[#F5F7FC] dark:bg-[#0B0F17] border border-[#E2E7F2] dark:border-[#1F2937] rounded-md space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                      ASSIGNED POUR NET
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCreatingZoneNet((v) => !v)}
+                      className="flex items-center gap-1 text-[10px] font-medium text-[#2E5AAC] dark:text-cyan-400 hover:underline"
+                    >
+                      <Plus className="w-2.5 h-2.5" />
+                      <span>{creatingZoneNet ? 'Cancel' : 'New Net'}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-3 h-3 rounded-sm shrink-0 border border-black/10 dark:border-white/15"
+                      style={{ backgroundColor: zoneNet?.color || '#10B981' }}
+                    />
+                    <select
+                      value={selectedZone.netId}
+                      onChange={(e) =>
+                        onUpdateZone(selectedZone.id, { netId: e.target.value })
+                      }
+                      className="flex-1 px-2 py-1 bg-white dark:bg-[#111827] border border-[#DCE3F0] dark:border-[#1F2937] rounded-md text-xs font-mono text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#5B8DEF] dark:focus:border-cyan-500"
+                    >
+                      {nets.map((n) => (
+                        <option key={n.id} value={n.id}>
+                          {n.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {creatingZoneNet && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const cleaned = newZoneNetName
+                          .trim()
+                          .toUpperCase()
+                          .replace(/\s+/g, '_');
+                        if (!cleaned) return;
+                        onCreateNetForZone(selectedZone.id, cleaned);
+                        setNewZoneNetName('');
+                        setCreatingZoneNet(false);
+                      }}
+                      className="flex gap-1.5 pt-1"
+                    >
+                      <input
+                        type="text"
+                        autoFocus
+                        value={newZoneNetName}
+                        onChange={(e) => setNewZoneNetName(e.target.value)}
+                        placeholder="e.g. GND or AGND"
+                        className="flex-1 px-2 py-1 bg-white dark:bg-[#111827] border border-[#DCE3F0] dark:border-[#1F2937] rounded text-xs font-mono text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#5B8DEF] dark:focus:border-cyan-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!newZoneNetName.trim()}
+                        className="px-2.5 py-1 rounded bg-[#D7F5EA] hover:bg-[#C3EEDF] text-[#145D47] dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:text-slate-950 font-semibold text-[11px] disabled:opacity-40"
+                      >
+                        Assign
+                      </button>
+                    </form>
+                  )}
+                </div>
+
+                {/* Zone Layer, Label & Polygon Summary */}
+                <div className="p-2.5 bg-[#F5F7FC] dark:bg-[#0B0F17] border border-[#E2E7F2] dark:border-[#1F2937] rounded-md space-y-2.5">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                      ZONE LABEL
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedZone.label || ''}
+                      onChange={(e) =>
+                        onUpdateZone(selectedZone.id, { label: e.target.value })
+                      }
+                      placeholder="GND POUR"
+                      className="w-full px-2 py-1 bg-white dark:bg-[#111827] border border-[#DCE3F0] dark:border-[#1F2937] rounded text-xs font-mono text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#5B8DEF] dark:focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                      COPPER LAYER
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {(['top', 'bottom'] as BoardSide[]).map((layerOption) => (
+                        <button
+                          key={layerOption}
+                          type="button"
+                          onClick={() =>
+                            onUpdateZone(selectedZone.id, { side: layerOption })
+                          }
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase border transition-colors ${
+                            selectedZone.side === layerOption
+                              ? 'bg-[#D7F5EA] dark:bg-emerald-500/20 border-[#9EE2C9] dark:border-emerald-500/50 text-[#145D47] dark:text-emerald-300 font-semibold'
+                              : 'bg-white dark:bg-[#111827] border-[#DCE3F0] dark:border-[#1F2937] text-[#64748B] dark:text-slate-400'
+                          }`}
+                        >
+                          {layerOption}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1 border-t border-[#E2E7F2] dark:border-[#1F2937] text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                    <span>
+                      {selectedZone.points.length} vertices · {selectedZone.holes?.length ?? 0} cutouts
+                    </span>
+                    <span className="uppercase">
+                      {selectedZone.detectMode === 'cv_flood' ? '1-Click Flood' : 'Manual Polygon'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Collided Vias & THT Pins inside this Copper Zone */}
+                <div className="p-2.5 bg-[#F5F7FC] dark:bg-[#0B0F17] border border-[#E2E7F2] dark:border-[#1F2937] rounded-md space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] font-mono font-semibold text-[#1E293B] dark:text-slate-200">
+                        VIAS & THT PINS IN POUR ({collisions.length})
+                      </div>
+                      <div className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                        {connectedCount} connected · {isolatedCount} isolated/clearance
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onRescanZoneCollisions(selectedZone.id)}
+                      title="Re-scan unassigned vias & pins inside zone and link to pour net"
+                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#D7F5EA] hover:bg-[#C3EEDF] border border-[#9EE2C9] text-[#145D47] dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:hover:bg-emerald-500/25 dark:text-emerald-300 text-[10.5px] font-semibold shrink-0"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Re-scan</span>
+                    </button>
+                  </div>
+
+                  {collisions.length === 0 ? (
+                    <p className="text-[11px] text-[#64748B] dark:text-slate-400 py-2 text-center">
+                      No vias or component pads overlap this zone polygon. Place a via inside to propagate {zoneNet?.name || 'GND'} across layers.
+                    </p>
+                  ) : (
+                    <div className="space-y-1 max-h-60 overflow-y-auto pr-0.5">
+                      {collisions.map((item) => {
+                        const itemNet = nets.find((n) => n.id === item.netId);
+                        const isConnected = item.status === 'connected';
+                        const isConflict = item.status === 'conflict';
+
+                        return (
+                          <div
+                            key={`${item.kind}_${item.id}`}
+                            className="px-2 py-1.5 bg-white dark:bg-[#111827] border border-[#DCE3F0] dark:border-[#1F2937] rounded flex items-center justify-between gap-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (item.kind === 'via') onSelectVia(item.id);
+                                else if (item.compId) {
+                                  onSelectComponent(item.compId);
+                                  onSelectPin(item.id);
+                                }
+                              }}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`px-1 py-0 rounded text-[9px] font-mono font-semibold ${
+                                    item.kind === 'via'
+                                      ? 'bg-[#E6F0FF] text-[#234EA3] dark:bg-cyan-500/15 dark:text-cyan-300'
+                                      : 'bg-[#FEF3D6] text-[#92400E] dark:bg-amber-500/15 dark:text-amber-300'
+                                  }`}
+                                >
+                                  {item.kind === 'via' ? 'VIA' : 'PIN'}
+                                </span>
+                                <span className="font-mono text-[11px] font-semibold text-[#1E293B] dark:text-slate-100 truncate">
+                                  {item.label}
+                                </span>
+                              </div>
+                              <div className="text-[9.5px] font-mono text-[#64748B] dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                <span
+                                  className={
+                                    isConnected
+                                      ? 'text-[#059669] dark:text-emerald-400 font-semibold'
+                                      : isConflict
+                                        ? 'text-[#D97706] dark:text-amber-400'
+                                        : 'text-[#64748B] dark:text-slate-400'
+                                  }
+                                >
+                                  {isConnected
+                                    ? `Connected (${zoneNet?.name || 'POUR'})`
+                                    : isConflict
+                                      ? `Other Net: ${itemNet?.name || 'SIGNAL'}`
+                                      : 'Isolated (Clearance)'}
+                                </span>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onToggleZoneCollisionItem(selectedZone.id, item, !isConnected)
+                              }
+                              title={
+                                isConnected
+                                  ? 'Isolate pad/via from this copper zone (clearance gap)'
+                                  : `Connect pad/via directly to ${zoneNet?.name || 'zone net'}`
+                              }
+                              className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] font-semibold border shrink-0 transition-colors ${
+                                isConnected
+                                  ? 'bg-[#EFF3FA] hover:bg-[#FFE8EE] border-[#DCE3F0] hover:border-[#F8BBD0] text-[#475569] hover:text-[#9F1239] dark:bg-[#0B0F17] dark:border-[#374151] dark:text-slate-300 dark:hover:text-rose-300 dark:hover:border-rose-500/40'
+                                  : 'bg-[#D7F5EA] hover:bg-[#C3EEDF] border-[#9EE2C9] text-[#145D47] dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:hover:bg-emerald-500/25 dark:text-emerald-300'
+                              }`}
+                            >
+                              {isConnected ? (
+                                <>
+                                  <ShieldOff className="w-3 h-3" />
+                                  <span>Isolate</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ShieldCheck className="w-3 h-3" />
+                                  <span>Connect</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()
         ) : (
           /* Component & Via Inventory List when nothing selected */
           <div className="divide-y divide-[#E2E7F2] dark:divide-[#1F2937]">
@@ -1706,6 +2036,111 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             type="button"
                             onClick={() => onDeleteVia(v.id)}
                             title="Remove Via"
+                            className="p-1 rounded text-[#64748B] dark:text-slate-400 hover:text-[#E11D48] dark:hover:text-rose-400 hover:bg-[#FFE8EE] dark:hover:bg-[#1F2937] shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Copper Zones / Ground Planes Inventory */}
+            <div className="p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                  Copper Zones / Planes ({zones.length})
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={!hasBoardLoaded}
+                    onClick={onActivateDrawZoneTool}
+                    title="Draw a manual polygon copper zone / ground pour (G)"
+                    className="flex items-center gap-1 px-2 py-1 rounded-md bg-[#D7F5EA] dark:bg-emerald-500/15 border border-[#9EE2C9] dark:border-emerald-500/40 hover:bg-[#C3EEDF] dark:hover:bg-emerald-500/25 text-[10.5px] font-medium text-[#145D47] dark:text-emerald-300 disabled:opacity-40"
+                  >
+                    <Layers className="w-3 h-3" />
+                    <span>Draw (G)</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!hasBoardLoaded}
+                    onClick={onActivateDetectZoneTool}
+                    title="1-click auto-detect copper ground pour plate from PCB image (D)"
+                    className="flex items-center gap-1 px-2 py-1 rounded-md bg-[#E6F0FF] dark:bg-cyan-500/15 border border-[#BBD4FC] dark:border-cyan-500/40 hover:bg-[#D5E6FF] dark:hover:bg-cyan-500/25 text-[10.5px] font-medium text-[#234EA3] dark:text-cyan-300 disabled:opacity-40"
+                  >
+                    <PaintBucket className="w-3 h-3" />
+                    <span>Detect (D)</span>
+                  </button>
+                </div>
+              </div>
+
+              {zones.length === 0 ? (
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                  No copper ground planes defined. Press{' '}
+                  <kbd className="px-1 bg-[#EFF3FA] dark:bg-[#0B0F17] border border-[#CBD5E7] dark:border-[#374151] rounded font-mono text-[10px]">
+                    D
+                  </kbd>{' '}
+                  to 1-click auto-detect a copper plate or{' '}
+                  <kbd className="px-1 bg-[#EFF3FA] dark:bg-[#0B0F17] border border-[#CBD5E7] dark:border-[#374151] rounded font-mono text-[10px]">
+                    G
+                  </kbd>{' '}
+                  to draw one.
+                </p>
+              ) : (
+                <div className="space-y-1 max-h-48 overflow-y-auto pr-0.5">
+                  {zones.map((z) => {
+                    const net = nets.find((n) => n.id === z.netId);
+                    const isZoneHidden = z.visible === false;
+                    const linkedCount = inspectCopperZoneCollisions(z, components, vias).filter(
+                      (c) => c.status === 'connected'
+                    ).length;
+
+                    return (
+                      <div
+                        key={z.id}
+                        className={`px-2.5 py-1.5 bg-[#F5F7FC] dark:bg-[#0B0F17] hover:bg-[#EBF1FB] dark:hover:bg-[#161F30] border border-[#E2E7F2] dark:border-[#1F2937] rounded-md flex items-center justify-between gap-2 transition-colors ${
+                          isZoneHidden ? 'opacity-55' : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectZone(z.id)}
+                          className="flex items-center gap-2 min-w-0 text-left flex-1"
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-sm shrink-0 border border-black/10 dark:border-white/20"
+                            style={{ backgroundColor: net?.color || '#10B981' }}
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-mono font-semibold text-[#1E293B] dark:text-slate-200 truncate">
+                              {z.label || net?.name || 'COPPER POUR'} · {z.side.toUpperCase()}
+                            </div>
+                            <div className="text-[10px] font-mono text-[#64748B] dark:text-slate-500">
+                              {net?.name || 'UNASSIGNED'} · {z.points.length}pts · {linkedCount} linked
+                            </div>
+                          </div>
+                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onToggleZoneVisibility(z.id)}
+                            title={isZoneHidden ? 'Show zone' : 'Hide zone'}
+                            className="p-1 rounded text-[#64748B] dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200 hover:bg-white dark:hover:bg-[#1F2937]"
+                          >
+                            {isZoneHidden ? (
+                              <EyeOff className="w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-500" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteZone(z.id)}
+                            title="Delete Zone"
                             className="p-1 rounded text-[#64748B] dark:text-slate-400 hover:text-[#E11D48] dark:hover:text-rose-400 hover:bg-[#FFE8EE] dark:hover:bg-[#1F2937] shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

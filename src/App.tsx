@@ -3,6 +3,7 @@ import {
   AuditReport,
   BoardSide,
   BoardVisibilitySettings,
+  CopperZone,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
   FiducialPair,
@@ -40,8 +41,10 @@ import {
   buildComponentFromGemini,
   isComponentThroughHolePackage,
   layoutPinsAroundBbox,
+  reconcileCopperZonesWithViasAndPins,
   reconcilePinNetsFromTracesAndVias,
   syncThroughHolePinVias,
+  ZoneCollisionItem,
 } from './utils/componentGeometry';
 import {
   generateBomCsv,
@@ -89,6 +92,7 @@ const EMPTY_BOARD: ProjectBoardData = {
   nets: [],
   traces: [],
   vias: [],
+  zones: [],
 };
 
 function downloadTextFile(filename: string, content: string, mimeType: string) {
@@ -386,6 +390,7 @@ export default function App() {
   const [selectedNetId, setSelectedNetId] = useState<string | null>(null);
   const [hoveredNetId, setHoveredNetId] = useState<string | null>(null);
   const [selectedTraceId, setSelectedTraceId] = useState<string | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
   const [selectedViaIds, setSelectedViaIds] = useState<string[]>([]);
   const [selectedTraceIds, setSelectedTraceIds] = useState<string[]>([]);
@@ -393,6 +398,7 @@ export default function App() {
     showParts: true,
     showTraces: true,
     showVias: true,
+    showZones: true,
   });
   const [pendingRouteStartPin, setPendingRouteStartPin] = useState<{
     compId: string;
@@ -556,6 +562,13 @@ export default function App() {
           });
           setSelectedViaId(null);
           setSelectedViaIds([]);
+        } else if (selectedZoneId) {
+          commitBoardChange((prev) => ({
+            ...prev,
+            zones: (prev.zones ?? []).filter((z) => z.id !== selectedZoneId),
+          }));
+          setSelectedZoneId(null);
+          showToast('Copper zone removed');
         } else if (selectedComponentId) {
           commitBoardChange((prev) => {
             const synced = syncThroughHolePinVias(
@@ -581,6 +594,7 @@ export default function App() {
     handleRedo,
     selectedTraceId,
     selectedViaId,
+    selectedZoneId,
     selectedComponentId,
     selectedComponentIds,
     selectedViaIds,
@@ -630,11 +644,12 @@ export default function App() {
     setPlacingPinForComponentId(null);
     setSelectedViaId(null);
     setSelectedTraceId(null);
+    setSelectedZoneId(null);
     setSelectedComponentIds([]);
     setSelectedViaIds([]);
     setSelectedTraceIds([]);
     setSelectedNetId(null);
-    setVisibility({ showParts: true, showTraces: true, showVias: true });
+    setVisibility({ showParts: true, showTraces: true, showVias: true, showZones: true });
     setAuditReport(null);
     setAiError(presetParseError);
     setScanLogs([]);
@@ -813,17 +828,22 @@ export default function App() {
   };
 
   const handleDeleteNet = (netId: string) => {
+    const deletedZoneIds = new Set(
+      (board.zones ?? []).filter((z) => z.netId === netId).map((z) => z.id)
+    );
     commitBoardChange((prev) => ({
       ...prev,
       nets: prev.nets.filter((n) => n.id !== netId),
       traces: prev.traces.filter((t) => t.netId !== netId),
       vias: prev.vias.filter((v) => v.netId !== netId),
+      zones: (prev.zones ?? []).filter((z) => z.netId !== netId),
       components: prev.components.map((c) => ({
         ...c,
         pins: c.pins.map((p) => (p.netId === netId ? { ...p, netId: null } : p)),
       })),
     }));
     if (selectedNetId === netId) setSelectedNetId(null);
+    if (selectedZoneId && deletedZoneIds.has(selectedZoneId)) setSelectedZoneId(null);
   };
 
   // Trace & Via Routing
@@ -1000,9 +1020,15 @@ export default function App() {
           [...prev.vias, via],
           nextNets
         );
-        const synced = syncThroughHolePinVias(
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
           reconciled.components,
           reconciled.vias,
+          prev.zones ?? [],
+          nextNets
+        );
+        const synced = syncThroughHolePinVias(
+          zoneReconciled.components,
+          zoneReconciled.vias,
           DEFAULT_VIA_DIAMETER
         );
         return {
@@ -1019,6 +1045,7 @@ export default function App() {
       setSelectedComponentIds([]);
       setSelectedTraceId(null);
       setSelectedTraceIds([]);
+      setSelectedZoneId(null);
       setSelectedNetId(resolvedNetId);
       showToast(`Via ${via.label} added at (${Math.round(x)}, ${Math.round(y)})`);
       return via;
@@ -1035,11 +1062,19 @@ export default function App() {
         if (!target) return prev;
         const oldX = target.x;
         const oldY = target.y;
+        const movedVias = prev.vias.map((v) =>
+          v.id === viaId ? { ...v, x: clampedX, y: clampedY } : v
+        );
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+          prev.components,
+          movedVias,
+          prev.zones ?? [],
+          prev.nets
+        );
         return {
           ...prev,
-          vias: prev.vias.map((v) =>
-            v.id === viaId ? { ...v, x: clampedX, y: clampedY } : v
-          ),
+          components: zoneReconciled.components,
+          vias: zoneReconciled.vias,
           traces: prev.traces.map((tr) => {
             let changed = false;
             const pts = tr.points.map((pt, idx) => {
@@ -1115,7 +1150,18 @@ export default function App() {
             })
           : prev.traces;
 
-        const synced = syncThroughHolePinVias(nextComponents, nextVias, DEFAULT_VIA_DIAMETER);
+        const syncedPre = syncThroughHolePinVias(nextComponents, nextVias, DEFAULT_VIA_DIAMETER);
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+          syncedPre.components,
+          syncedPre.vias,
+          prev.zones ?? [],
+          prev.nets
+        );
+        const synced = syncThroughHolePinVias(
+          zoneReconciled.components,
+          zoneReconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
 
         return {
           ...prev,
@@ -1230,7 +1276,18 @@ export default function App() {
               }
             : c
         );
-        const synced = syncThroughHolePinVias(nextComps, prev.vias, DEFAULT_VIA_DIAMETER);
+        const syncedPre = syncThroughHolePinVias(nextComps, prev.vias, DEFAULT_VIA_DIAMETER);
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+          syncedPre.components,
+          syncedPre.vias,
+          prev.zones ?? [],
+          prev.nets
+        );
+        const synced = syncThroughHolePinVias(
+          zoneReconciled.components,
+          zoneReconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
 
         return {
           ...prev,
@@ -1405,9 +1462,15 @@ export default function App() {
           prev.vias,
           prev.nets
         );
-        const synced = syncThroughHolePinVias(
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
           reconciled.components,
           reconciled.vias,
+          prev.zones ?? [],
+          prev.nets
+        );
+        const synced = syncThroughHolePinVias(
+          zoneReconciled.components,
+          zoneReconciled.vias,
           DEFAULT_VIA_DIAMETER
         );
         return {
@@ -1620,15 +1683,27 @@ export default function App() {
             (n) => !n.id.startsWith('net_cv_') || usedNetIds.has(n.id)
           );
 
-          const synced = syncThroughHolePinVias(
+          const nextNetsAll = [...keptNets, ...merged.nets];
+          const syncedPre = syncThroughHolePinVias(
             merged.components,
             [...keptVias, ...merged.vias],
+            DEFAULT_VIA_DIAMETER
+          );
+          const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+            syncedPre.components,
+            syncedPre.vias,
+            prev.zones ?? [],
+            nextNetsAll
+          );
+          const synced = syncThroughHolePinVias(
+            zoneReconciled.components,
+            zoneReconciled.vias,
             DEFAULT_VIA_DIAMETER
           );
 
           return {
             ...prev,
-            nets: [...keptNets, ...merged.nets],
+            nets: nextNetsAll,
             traces: [...keptTraces, ...merged.traces],
             vias: synced.vias,
             components: synced.components,
@@ -2024,16 +2099,28 @@ export default function App() {
         const keptNets = prev.nets.filter(
           (n) => !n.id.startsWith('net_cv_') || usedNetIds.has(n.id)
         );
-        const synced = syncThroughHolePinVias(
+        const nextNetsAll = [...keptNets, ...merged.nets];
+        const syncedPre = syncThroughHolePinVias(
           merged.components,
           [...keptVias, ...merged.vias],
+          DEFAULT_VIA_DIAMETER
+        );
+        const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+          syncedPre.components,
+          syncedPre.vias,
+          prev.zones ?? [],
+          nextNetsAll
+        );
+        const synced = syncThroughHolePinVias(
+          zoneReconciled.components,
+          zoneReconciled.vias,
           DEFAULT_VIA_DIAMETER
         );
 
         return {
           ...prev,
           components: synced.components,
-          nets: [...keptNets, ...merged.nets],
+          nets: nextNetsAll,
           traces: [...keptTraces, ...merged.traces],
           vias: synced.vias,
         };
@@ -2321,6 +2408,7 @@ export default function App() {
         setSelectedPinId(null);
         setSelectedViaId(null);
         setSelectedTraceId(null);
+        setSelectedZoneId(null);
         const { stats } = result;
         const summaryParts = [
           `${stats.netsAdded} new / ${stats.netsMatched} matched nets`,
@@ -2328,6 +2416,7 @@ export default function App() {
         ];
         if (stats.tracesImported > 0) summaryParts.push(`${stats.tracesImported} wires`);
         if (stats.viasImported > 0) summaryParts.push(`${stats.viasImported} vias`);
+        if (stats.zonesImported > 0) summaryParts.push(`${stats.zonesImported} zones`);
         const summaryText = summaryParts.join(', ');
         if (!stats.hadExactPositions && stats.componentsAdded > 0) {
           appendScanLog(
@@ -2367,6 +2456,11 @@ export default function App() {
     [board.traces, selectedTraceId]
   );
 
+  const selectedZone = useMemo(
+    () => (board.zones ?? []).find((z) => z.id === selectedZoneId) || null,
+    [board.zones, selectedZoneId]
+  );
+
   const handleSelectComponent = useCallback((id: string | null) => {
     setSelectedComponentId(id);
     setSelectedPinId(null);
@@ -2375,6 +2469,7 @@ export default function App() {
     if (id !== null) {
       setSelectedViaId(null);
       setSelectedTraceId(null);
+      setSelectedZoneId(null);
       setSelectedViaIds([]);
       setSelectedTraceIds([]);
     }
@@ -2388,6 +2483,7 @@ export default function App() {
       setSelectedComponentId(null);
       setSelectedPinId(null);
       setSelectedTraceId(null);
+      setSelectedZoneId(null);
       setSelectedComponentIds([]);
       setSelectedTraceIds([]);
     }
@@ -2401,8 +2497,23 @@ export default function App() {
       setSelectedComponentId(null);
       setSelectedPinId(null);
       setSelectedViaId(null);
+      setSelectedZoneId(null);
       setSelectedComponentIds([]);
       setSelectedViaIds([]);
+    }
+  }, []);
+
+  const handleSelectZone = useCallback((id: string | null) => {
+    setSelectedZoneId(id);
+    if (id !== null) {
+      setPlacingPinForComponentId(null);
+      setSelectedComponentId(null);
+      setSelectedPinId(null);
+      setSelectedViaId(null);
+      setSelectedTraceId(null);
+      setSelectedComponentIds([]);
+      setSelectedViaIds([]);
+      setSelectedTraceIds([]);
     }
   }, []);
 
@@ -2412,6 +2523,7 @@ export default function App() {
       additive = false
     ) => {
       setPlacingPinForComponentId(null);
+      setSelectedZoneId(null);
       const nextComps = additive
         ? Array.from(new Set([...selectedComponentIds, ...selection.componentIds]))
         : selection.componentIds;
@@ -2451,6 +2563,7 @@ export default function App() {
     setSelectedViaId(null);
     setSelectedTraceId(null);
     setSelectedPinId(null);
+    setSelectedZoneId(null);
   }, []);
 
   // Batch net assignment & wire property actions
@@ -2733,6 +2846,407 @@ export default function App() {
     [board.nets, commitBoardChange, createNetObject, showToast]
   );
 
+  // Copper Zones / Ground Planes CRUD & Collision Handling
+  const handleCommitZone = useCallback(
+    (params: {
+      points: Point2D[];
+      holes?: Point2D[][];
+      side: BoardSide;
+      netId: string | null;
+      detectMode: 'manual' | 'cv_flood';
+      excludedPinIds?: string[];
+      excludedViaIds?: string[];
+      label?: string;
+    }): string | null => {
+      if (!params.points || params.points.length < 3) return null;
+
+      let resolvedNetId = params.netId;
+      let createdNet: NetOverlay | null = null;
+      let resolvedNetName = '';
+
+      if (!resolvedNetId) {
+        const existingGnd = board.nets.find((n) =>
+          /^(GND|AGND|DGND|PGND|VSS|GROUND)$/i.test(n.name.trim())
+        );
+        if (existingGnd) {
+          resolvedNetId = existingGnd.id;
+          resolvedNetName = existingGnd.name;
+        } else {
+          const base = createNetObject(board.nets, 'GND');
+          createdNet = { ...base, color: '#10B981' };
+          resolvedNetId = createdNet.id;
+          resolvedNetName = createdNet.name;
+        }
+      } else {
+        resolvedNetName =
+          board.nets.find((n) => n.id === resolvedNetId)?.name || 'GND';
+      }
+
+      const zoneNumber = (board.zones?.length ?? 0) + 1;
+      const newZone: CopperZone = {
+        id: `zone_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        netId: resolvedNetId,
+        side: params.side,
+        points: params.points,
+        holes: params.holes && params.holes.length > 0 ? params.holes : undefined,
+        excludedPinIds:
+          params.excludedPinIds && params.excludedPinIds.length > 0
+            ? params.excludedPinIds
+            : undefined,
+        excludedViaIds:
+          params.excludedViaIds && params.excludedViaIds.length > 0
+            ? params.excludedViaIds
+            : undefined,
+        detectMode: params.detectMode,
+        label:
+          params.label || `${resolvedNetName || 'GND'} PLANE ${zoneNumber}`,
+        visible: true,
+      };
+
+      const previewNets = createdNet ? [...board.nets, createdNet] : board.nets;
+      const previewReconcile = reconcileCopperZonesWithViasAndPins(
+        board.components,
+        board.vias,
+        [...(board.zones ?? []), newZone],
+        previewNets,
+        { targetZoneId: newZone.id, connectUnassigned: true }
+      );
+
+      commitBoardChange((prev) => {
+        const nextNets = createdNet ? [...prev.nets, createdNet] : prev.nets;
+        const nextZones = [...(prev.zones ?? []), newZone];
+        const reconciled = reconcileCopperZonesWithViasAndPins(
+          prev.components,
+          prev.vias,
+          nextZones,
+          nextNets,
+          { targetZoneId: newZone.id, connectUnassigned: true }
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          nets: nextNets,
+          zones: nextZones,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+
+      handleSelectZone(newZone.id);
+      setSelectedNetId(resolvedNetId);
+      setToolMode('select');
+      appendScanLog(
+        'ZONE',
+        'success',
+        `${newZone.label} (${params.side.toUpperCase()}, ${params.detectMode}) added`,
+        `${newZone.points.length} vertices · ${previewReconcile.connectedViaCount} vias & ${previewReconcile.connectedPinCount} pins linked to ${resolvedNetName}`
+      );
+      showToast(
+        `${newZone.label} · ${previewReconcile.connectedViaCount} vias & ${previewReconcile.connectedPinCount} pins linked to ${resolvedNetName}`
+      );
+      return newZone.id;
+    },
+    [
+      appendScanLog,
+      board.components,
+      board.nets,
+      board.vias,
+      board.zones,
+      commitBoardChange,
+      createNetObject,
+      handleSelectZone,
+      showToast,
+    ]
+  );
+
+  const handleUpdateZone = useCallback(
+    (zoneId: string, patch: Partial<CopperZone>) => {
+      commitBoardChange((prev) => {
+        const currentZone = (prev.zones ?? []).find((z) => z.id === zoneId);
+        if (!currentZone) return prev;
+        const updatedZone: CopperZone = { ...currentZone, ...patch };
+        const nextZones = (prev.zones ?? []).map((z) =>
+          z.id === zoneId ? updatedZone : z
+        );
+
+        let nextComps = prev.components;
+        let nextVias = prev.vias;
+
+        // If the zone's net changed, carry over non-traced vias/pins belonging to old net inside this zone
+        if (patch.netId && patch.netId !== currentZone.netId) {
+          const oldNetId = currentZone.netId;
+          const newNetId = patch.netId;
+          const excludedVias = new Set(updatedZone.excludedViaIds ?? []);
+          const excludedPins = new Set(updatedZone.excludedPinIds ?? []);
+          nextVias = nextVias.map((v) => {
+            if (v.netId !== oldNetId || excludedVias.has(v.id)) return v;
+            const anchoredByTrace = prev.traces.some(
+              (tr) =>
+                tr.netId === oldNetId &&
+                tr.points.some((pt, idx) => (idx === 0 || idx === tr.points.length - 1) && Math.hypot(pt.x - v.x, pt.y - v.y) <= 9)
+            );
+            return anchoredByTrace ? v : { ...v, netId: newNetId };
+          });
+          nextComps = nextComps.map((c) => ({
+            ...c,
+            pins: c.pins.map((p) => {
+              if (p.netId !== oldNetId || excludedPins.has(p.id)) return p;
+              const anchoredByTrace = prev.traces.some(
+                (tr) =>
+                  tr.netId === oldNetId &&
+                  (tr.startPinId === p.id ||
+                    tr.endPinId === p.id ||
+                    tr.points.some((pt, idx) => (idx === 0 || idx === tr.points.length - 1) && Math.hypot(pt.x - p.x, pt.y - p.y) <= 9))
+              );
+              return anchoredByTrace ? p : { ...p, netId: newNetId };
+            }),
+          }));
+        }
+
+        const reconciled = reconcileCopperZonesWithViasAndPins(
+          nextComps,
+          nextVias,
+          nextZones,
+          prev.nets,
+          { targetZoneId: zoneId, connectUnassigned: true }
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+
+        return {
+          ...prev,
+          zones: nextZones,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+      if (patch.netId) {
+        setSelectedNetId(patch.netId);
+      }
+    },
+    [commitBoardChange]
+  );
+
+  const handleToggleZoneVisibility = useCallback((zoneId: string) => {
+    setBoard((prev) => ({
+      ...prev,
+      zones: (prev.zones ?? []).map((z) =>
+        z.id === zoneId ? { ...z, visible: z.visible === false ? true : false } : z
+      ),
+    }));
+  }, []);
+
+  const handleDeleteZone = useCallback(
+    (zoneId: string) => {
+      commitBoardChange((prev) => ({
+        ...prev,
+        zones: (prev.zones ?? []).filter((z) => z.id !== zoneId),
+      }));
+      setSelectedZoneId((curr) => (curr === zoneId ? null : curr));
+      showToast('Copper zone removed');
+    },
+    [commitBoardChange, showToast]
+  );
+
+  const handleCreateNetForZone = useCallback(
+    (zoneId: string, netName: string) => {
+      const cleaned = netName.trim().toUpperCase().replace(/\s+/g, '_');
+      if (!cleaned) return;
+      const newNet = createNetObject(board.nets, cleaned);
+      commitBoardChange((prev) => {
+        const nextNets = [...prev.nets, newNet];
+        const nextZones = (prev.zones ?? []).map((z) =>
+          z.id === zoneId ? { ...z, netId: newNet.id } : z
+        );
+        const reconciled = reconcileCopperZonesWithViasAndPins(
+          prev.components,
+          prev.vias,
+          nextZones,
+          nextNets,
+          { targetZoneId: zoneId, connectUnassigned: true }
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          nets: nextNets,
+          zones: nextZones,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+      setSelectedNetId(newNet.id);
+      showToast(`Created net ${newNet.name} and assigned to zone`);
+    },
+    [board.nets, commitBoardChange, createNetObject, showToast]
+  );
+
+  const handleToggleZoneCollisionItem = useCallback(
+    (zoneId: string, item: ZoneCollisionItem, connect: boolean) => {
+      const targetZone = (board.zones ?? []).find((z) => z.id === zoneId);
+      const zoneNetName =
+        board.nets.find((n) => n.id === targetZone?.netId)?.name || 'ZONE NET';
+
+      commitBoardChange((prev) => {
+        const z = (prev.zones ?? []).find((zn) => zn.id === zoneId);
+        if (!z) return prev;
+
+        const nextExcludedVias = new Set(z.excludedViaIds ?? []);
+        const nextExcludedPins = new Set(z.excludedPinIds ?? []);
+        const matchingViaIds = new Set<string>();
+        const matchingPinIds = new Set<string>();
+
+        if (item.kind === 'via') {
+          matchingViaIds.add(item.id);
+          if (item.linkedPinId) matchingPinIds.add(item.linkedPinId);
+        } else {
+          matchingPinIds.add(item.id);
+        }
+
+        for (const v of prev.vias) {
+          if (
+            (item.kind === 'pin' && (v.pinId === item.id || Math.hypot(v.x - item.x, v.y - item.y) <= 9)) ||
+            (item.kind === 'via' && v.id === item.id)
+          ) {
+            matchingViaIds.add(v.id);
+            if (v.pinId) matchingPinIds.add(v.pinId);
+          }
+        }
+        for (const comp of prev.components) {
+          for (const pin of comp.pins) {
+            if (
+              matchingPinIds.has(pin.id) ||
+              Math.hypot(pin.x - item.x, pin.y - item.y) <= 9
+            ) {
+              matchingPinIds.add(pin.id);
+            }
+          }
+        }
+
+        if (connect) {
+          matchingViaIds.forEach((vid) => nextExcludedVias.delete(vid));
+          matchingPinIds.forEach((pid) => nextExcludedPins.delete(pid));
+        } else {
+          matchingViaIds.forEach((vid) => nextExcludedVias.add(vid));
+          matchingPinIds.forEach((pid) => nextExcludedPins.add(pid));
+        }
+
+        const updatedZone: CopperZone = {
+          ...z,
+          excludedViaIds: nextExcludedVias.size > 0 ? Array.from(nextExcludedVias) : undefined,
+          excludedPinIds: nextExcludedPins.size > 0 ? Array.from(nextExcludedPins) : undefined,
+        };
+        const nextZones = (prev.zones ?? []).map((zn) =>
+          zn.id === zoneId ? updatedZone : zn
+        );
+
+        const nextVias = prev.vias.map((v) => {
+          if (!matchingViaIds.has(v.id)) return v;
+          if (connect) return { ...v, netId: z.netId };
+          if (v.netId === z.netId) return { ...v, netId: '' };
+          return v;
+        });
+
+        const nextComps = prev.components.map((c) => ({
+          ...c,
+          pins: c.pins.map((p) => {
+            if (!matchingPinIds.has(p.id)) return p;
+            if (connect) return { ...p, netId: z.netId };
+            if (p.netId === z.netId) {
+              const anchoredByTrace = prev.traces.some(
+                (tr) =>
+                  tr.netId === z.netId &&
+                  (tr.startPinId === p.id ||
+                    tr.endPinId === p.id ||
+                    tr.points.some((pt, idx) => (idx === 0 || idx === tr.points.length - 1) && Math.hypot(pt.x - p.x, pt.y - p.y) <= 9))
+              );
+              return anchoredByTrace ? p : { ...p, netId: null };
+            }
+            return p;
+          }),
+        }));
+
+        const reconciled = reconcileCopperZonesWithViasAndPins(
+          nextComps,
+          nextVias,
+          nextZones,
+          prev.nets,
+          { targetZoneId: zoneId, connectUnassigned: true }
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+
+        return {
+          ...prev,
+          zones: nextZones,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+
+      showToast(
+        connect
+          ? `Connected ${item.label} to ${zoneNetName}`
+          : `Isolated ${item.label} (clearance ring)`
+      );
+    },
+    [board.nets, board.zones, commitBoardChange, showToast]
+  );
+
+  const handleRescanZoneCollisions = useCallback(
+    (zoneId: string) => {
+      const targetZone = (board.zones ?? []).find((z) => z.id === zoneId);
+      if (!targetZone) return;
+      const zoneNetName =
+        board.nets.find((n) => n.id === targetZone.netId)?.name || 'zone net';
+      const preview = reconcileCopperZonesWithViasAndPins(
+        board.components,
+        board.vias,
+        board.zones ?? [],
+        board.nets,
+        { targetZoneId: zoneId, connectUnassigned: true }
+      );
+
+      commitBoardChange((prev) => {
+        const reconciled = reconcileCopperZonesWithViasAndPins(
+          prev.components,
+          prev.vias,
+          prev.zones ?? [],
+          prev.nets,
+          { targetZoneId: zoneId, connectUnassigned: true }
+        );
+        const synced = syncThroughHolePinVias(
+          reconciled.components,
+          reconciled.vias,
+          DEFAULT_VIA_DIAMETER
+        );
+        return {
+          ...prev,
+          components: synced.components,
+          vias: synced.vias,
+        };
+      });
+
+      showToast(
+        `Re-scanned zone collisions: linked ${preview.connectedViaCount} vias & ${preview.connectedPinCount} pins to ${zoneNetName}`
+      );
+    },
+    [board.components, board.nets, board.vias, board.zones, commitBoardChange, showToast]
+  );
+
   return (
     <div className="h-screen w-screen flex flex-col bg-[#F2F4FA] dark:bg-[#0B0F17] text-[#1E293B] dark:text-slate-100 overflow-hidden transition-colors duration-150">
       {/* Zone 1: Top Toolbar */}
@@ -2781,6 +3295,7 @@ export default function App() {
           nets={board.nets}
           components={board.components}
           traces={board.traces}
+          zones={board.zones ?? []}
           selectedNetId={selectedNetId}
           onSelectNet={setSelectedNetId}
           onHoverNet={setHoveredNetId}
@@ -2836,12 +3351,14 @@ export default function App() {
             nets={board.nets}
             traces={board.traces}
             vias={board.vias}
+            zones={board.zones ?? []}
             selectedComponentId={selectedComponentId}
             selectedPinId={selectedPinId}
             selectedViaId={selectedViaId}
             selectedNetId={selectedNetId}
             hoveredNetId={hoveredNetId}
             selectedTraceId={selectedTraceId}
+            selectedZoneId={selectedZoneId}
             selectedComponentIds={selectedComponentIds}
             selectedViaIds={selectedViaIds}
             selectedTraceIds={selectedTraceIds}
@@ -2850,6 +3367,7 @@ export default function App() {
             onSelectVia={handleSelectVia}
             onSelectNet={setSelectedNetId}
             onSelectTrace={handleSelectTrace}
+            onSelectZone={handleSelectZone}
             onBlockSelect={handleBlockSelect}
             onClearBlockSelection={handleClearBlockSelection}
             onDeleteBlockSelection={handleDeleteBlockSelection}
@@ -2861,6 +3379,8 @@ export default function App() {
             onAddComponentPin={handleAddComponentPin}
             onCancelPlacePinMode={() => setPlacingPinForComponentId(null)}
             onCommitTrace={handleCommitTrace}
+            onCommitZone={handleCommitZone}
+            onDeleteZone={handleDeleteZone}
             onAddVia={handleAddVia}
             onRelocateVia={handleRelocateVia}
             onDeleteVia={handleDeleteVia}
@@ -2868,6 +3388,7 @@ export default function App() {
             onPlaceViaAndFlip={handlePlaceViaAndFlip}
             pendingRouteStartPin={pendingRouteStartPin}
             onClearPendingRouteStart={() => setPendingRouteStartPin(null)}
+            onNotify={showToast}
             showComponentNames={showComponentNames}
             theme={theme}
           />
@@ -2878,11 +3399,13 @@ export default function App() {
           components={board.components}
           vias={board.vias}
           traces={board.traces}
+          zones={board.zones ?? []}
           tracesCount={board.traces.length}
           selectedComponent={selectedComponent}
           selectedPinId={selectedPinId}
           selectedVia={selectedVia}
           selectedTrace={selectedTrace}
+          selectedZone={selectedZone}
           selectedComponentIds={selectedComponentIds}
           selectedViaIds={selectedViaIds}
           selectedTraceIds={selectedTraceIds}
@@ -2911,6 +3434,7 @@ export default function App() {
           onSelectPin={setSelectedPinId}
           onSelectVia={handleSelectVia}
           onSelectTrace={handleSelectTrace}
+          onSelectZone={handleSelectZone}
           onUpdateComponent={handleUpdateComponent}
           onToggleComponentVisibility={handleToggleComponentVisibility}
           onToggleViaVisibility={handleToggleViaVisibility}
@@ -2927,6 +3451,14 @@ export default function App() {
           onApplyTraceWidthToNet={handleApplyTraceWidthToNet}
           onDeleteTrace={handleDeleteTrace}
           onCreateNetForTrace={handleCreateNetForTrace}
+          onUpdateZone={handleUpdateZone}
+          onToggleZoneVisibility={handleToggleZoneVisibility}
+          onDeleteZone={handleDeleteZone}
+          onCreateNetForZone={handleCreateNetForZone}
+          onToggleZoneCollisionItem={handleToggleZoneCollisionItem}
+          onRescanZoneCollisions={handleRescanZoneCollisions}
+          onActivateDrawZoneTool={() => handleToolModeChange('draw_zone')}
+          onActivateDetectZoneTool={() => handleToolModeChange('detect_zone')}
           onClearBlockSelection={handleClearBlockSelection}
           onBatchAssignBlockNet={handleBatchAssignBlockNet}
           onBatchCreateNetForBlock={handleBatchCreateNetForBlock}

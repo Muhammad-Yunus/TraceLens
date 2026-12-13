@@ -14,10 +14,13 @@ import {
   Trash2,
   Check,
   X as XIcon,
+  Layers,
+  PaintBucket,
 } from 'lucide-react';
 import {
   BoardSide,
   BoardVisibilitySettings,
+  CopperZone,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
   FiducialPair,
@@ -36,10 +39,15 @@ import {
   applyCopperEnhancement,
   autoTraceCopperPath,
   cropRegionToBase64,
+  detectCopperZoneAtPoint,
   mapDisplayedToRawBottom,
   mapRawBottomToDisplayed,
   renderAlignedBottomCanvas,
 } from '../utils/vision';
+import {
+  inspectCopperZoneCollisions,
+  isPointInCopperZone,
+} from '../utils/componentGeometry';
 
 export interface PcbCanvasHandle {
   getActiveLayerSnapshotBase64: () => string | null;
@@ -67,12 +75,14 @@ interface PcbCanvasViewportProps {
   nets: NetOverlay[];
   traces: TraceSegment[];
   vias: ViaPoint[];
+  zones: CopperZone[];
   selectedComponentId: string | null;
   selectedPinId: string | null;
   selectedViaId: string | null;
   selectedNetId: string | null;
   hoveredNetId: string | null;
   selectedTraceId: string | null;
+  selectedZoneId: string | null;
   selectedComponentIds: string[];
   selectedViaIds: string[];
   selectedTraceIds: string[];
@@ -81,6 +91,7 @@ interface PcbCanvasViewportProps {
   onSelectVia: (id: string | null) => void;
   onSelectNet: (id: string | null) => void;
   onSelectTrace: (id: string | null) => void;
+  onSelectZone: (id: string | null) => void;
   onBlockSelect: (
     selection: { componentIds: string[]; traceIds: string[]; viaIds: string[] },
     additive?: boolean
@@ -108,12 +119,24 @@ interface PcbCanvasViewportProps {
     endPinId?: string;
     mergeWithNetId?: string;
   }) => string; // returns resolved netId
+  onCommitZone: (params: {
+    points: Point2D[];
+    holes?: Point2D[][];
+    side: BoardSide;
+    netId: string | null;
+    detectMode: 'manual' | 'cv_flood';
+    excludedPinIds?: string[];
+    excludedViaIds?: string[];
+    label?: string;
+  }) => string | null;
+  onDeleteZone?: (zoneId: string) => void;
   onAddVia: (x: number, y: number, netIdOverride?: string | null) => ViaPoint;
   onRelocateVia: (viaId: string, x: number, y: number) => void;
   onDeleteVia: (viaId: string) => void;
   onDeleteTrace?: (traceId: string) => void;
   onPlaceViaAndFlip: (x: number, y: number, activeTraceNetId?: string | null) => string;
   onAssignPinToNet?: (pinId: string, netId: string) => void;
+  onNotify?: (msg: string) => void;
   pendingRouteStartPin?: { compId: string; pinId: string; x: number; y: number; netId: string | null } | null;
   onClearPendingRouteStart?: () => void;
   showComponentNames: boolean;
@@ -183,12 +206,14 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       nets,
       traces,
       vias,
+      zones,
       selectedComponentId,
       selectedPinId,
       selectedViaId,
       selectedNetId,
       hoveredNetId,
       selectedTraceId,
+      selectedZoneId,
       selectedComponentIds,
       selectedViaIds,
       selectedTraceIds,
@@ -197,6 +222,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       onSelectVia,
       onSelectNet,
       onSelectTrace,
+      onSelectZone,
       onBlockSelect,
       onClearBlockSelection,
       onDeleteBlockSelection,
@@ -208,11 +234,14 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       onAddComponentPin,
       onCancelPlacePinMode,
       onCommitTrace,
+      onCommitZone,
+      onDeleteZone,
       onAddVia,
       onRelocateVia,
       onDeleteVia,
       onDeleteTrace,
       onPlaceViaAndFlip,
+      onNotify,
       pendingRouteStartPin,
       onClearPendingRouteStart,
       showComponentNames,
@@ -265,6 +294,10 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       points: Point2D[];
       netId: string | null;
       startPinId?: string;
+    } | null>(null);
+    const [activeZone, setActiveZone] = useState<{
+      points: Point2D[];
+      netId: string | null;
     } | null>(null);
     const [autoTracePreview, setAutoTracePreview] = useState<Point2D[] | null>(null);
 
@@ -679,6 +712,35 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       [visibility.showTraces, traces, nets, activeLayer, viewMode, effectiveBaseTraceWidth, zoom]
     );
 
+    const findZoneAt = useCallback(
+      (pt: Point2D): CopperZone | null => {
+        if (visibility.showZones === false) return null;
+        const visibleNetMap = new Map<string, boolean>();
+        nets.forEach((n) => visibleNetMap.set(n.id, n.visible));
+
+        let best: CopperZone | null = null;
+        let bestArea = Infinity;
+        for (const z of zones) {
+          if (z.visible === false) continue;
+          if (z.netId && visibleNetMap.get(z.netId) === false) continue;
+          if (viewMode !== 'xray' && z.side !== activeLayer) continue;
+          if (!isPointInCopperZone(pt.x, pt.y, z, 6 / zoom)) continue;
+
+          let area = 0;
+          for (let i = 0, j = z.points.length - 1; i < z.points.length; j = i++) {
+            area += z.points[j].x * z.points[i].y - z.points[i].x * z.points[j].y;
+          }
+          const absArea = Math.abs(area * 0.5);
+          if (absArea < bestArea) {
+            bestArea = absArea;
+            best = z;
+          }
+        }
+        return best;
+      },
+      [visibility.showZones, nets, zones, viewMode, activeLayer, zoom]
+    );
+
     const commitCurrentTrace = useCallback(
       (endPinId?: string, mergeNetId?: string) => {
         if (!activeTrace || activeTrace.points.length < 2) {
@@ -696,6 +758,35 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         setActiveTrace(null);
       },
       [activeTrace, activeLayer, selectedNetId, onCommitTrace]
+    );
+
+    const commitCurrentZone = useCallback(
+      (overridePts?: Point2D[]) => {
+        const rawPts = overridePts ?? activeZone?.points;
+        if (!rawPts || rawPts.length < 3) {
+          setActiveZone(null);
+          return;
+        }
+        // Remove accidental duplicate trailing vertex created by double-click
+        const cleanedPts = [...rawPts];
+        while (cleanedPts.length > 3) {
+          const a = cleanedPts[cleanedPts.length - 1];
+          const b = cleanedPts[cleanedPts.length - 2];
+          if (Math.hypot(a.x - b.x, a.y - b.y) < 4 / zoom) {
+            cleanedPts.pop();
+          } else {
+            break;
+          }
+        }
+        onCommitZone({
+          points: cleanedPts,
+          side: activeLayer,
+          netId: activeZone?.netId ?? null,
+          detectMode: 'manual',
+        });
+        setActiveZone(null);
+      },
+      [activeZone, activeLayer, onCommitZone, zoom]
     );
 
     // Keyboard shortcuts: Space (pan), V/B/C/T/A/P/F tools, X (place via & flip layer!), Enter/Escape
@@ -724,6 +815,8 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         else if (key === 'c') onToolModeChange('component_box');
         else if (key === 't') onToolModeChange('trace');
         else if (key === 'a') onToolModeChange('auto_trace');
+        else if (key === 'g') onToolModeChange('draw_zone');
+        else if (key === 'd') onToolModeChange('detect_zone');
         else if (key === 'p') onToolModeChange('via');
         else if (key === 'f') onToolModeChange('fiducial');
         else if (key === 'x') {
@@ -757,7 +850,9 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
             });
           }
         } else if (e.key === 'Enter') {
-          if (activeTrace && activeTrace.points.length >= 2) {
+          if (activeZone && activeZone.points.length >= 3) {
+            commitCurrentZone();
+          } else if (activeTrace && activeTrace.points.length >= 2) {
             commitCurrentTrace();
           } else if (autoTracePreview && autoTracePreview.length >= 2) {
             onCommitTrace({
@@ -769,6 +864,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           }
         } else if (e.key === 'Escape') {
           setActiveTrace(null);
+          setActiveZone(null);
           setBoxDrag(null);
           setBlockDrag(null);
           setDragState(null);
@@ -792,6 +888,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
     }, [
       onToolModeChange,
       activeTrace,
+      activeZone,
       cursorBoardPos,
       selectedNetId,
       activeLayer,
@@ -799,6 +896,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       onPlaceViaAndFlip,
       toolMode,
       commitCurrentTrace,
+      commitCurrentZone,
       autoTracePreview,
       onCancelPlacePinMode,
     ]);
@@ -883,6 +981,153 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
 
       const netMap = new Map<string, NetOverlay>();
       nets.forEach((n) => netMap.set(n.id, n));
+
+      // 1b. Copper Zones / Ground Planes (rendered beneath wires, vias, and pads)
+      if (visibility.showZones !== false) {
+        for (const zone of zones) {
+          if (zone.visible === false || zone.points.length < 3) continue;
+          const net = zone.netId ? netMap.get(zone.netId) : undefined;
+          if (net && !net.visible) continue;
+          const isCurrentSide = zone.side === activeLayer;
+          if (viewMode !== 'xray' && !isCurrentSide) continue;
+
+          const isZoneSelected = selectedZoneId === zone.id;
+          const isHighlighted =
+            isZoneSelected ||
+            hoveredNetId === zone.netId ||
+            selectedNetId === zone.netId;
+          const color = net?.color || '#10B981';
+
+          const buildZoneSubpaths = () => {
+            ctx.beginPath();
+            zone.points.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.closePath();
+            if (zone.holes && zone.holes.length > 0) {
+              for (const hole of zone.holes) {
+                if (hole.length < 3) continue;
+                hole.forEach((pt, idx) => {
+                  if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                  else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.closePath();
+              }
+            }
+          };
+
+          ctx.save();
+          buildZoneSubpaths();
+          ctx.globalAlpha =
+            viewMode === 'xray' && !isCurrentSide && !isZoneSelected
+              ? 0.1
+              : isZoneSelected
+                ? 0.28
+                : isHighlighted
+                  ? 0.24
+                  : 0.16;
+          ctx.fillStyle = color;
+          ctx.fill('evenodd');
+
+          // Clipped CAD diagonal hatch lines inside zone
+          let minX = Infinity;
+          let minY = Infinity;
+          let maxX = -Infinity;
+          let maxY = -Infinity;
+          for (const pt of zone.points) {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y > maxY) maxY = pt.y;
+          }
+          const spanSum = maxX - minX + (maxY - minY);
+          const hatchStep = Math.max(14, spanSum / 140);
+          ctx.save();
+          buildZoneSubpaths();
+          ctx.clip('evenodd');
+          ctx.globalAlpha =
+            viewMode === 'xray' && !isCurrentSide && !isZoneSelected ? 0.14 : isZoneSelected ? 0.34 : 0.2;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.1 / zoom;
+          ctx.beginPath();
+          const hStart = minX + minY;
+          const hEnd = maxX + maxY;
+          for (let d = hStart; d <= hEnd; d += hatchStep) {
+            ctx.moveTo(d - maxY, maxY);
+            ctx.lineTo(d - minY, minY);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Zone perimeter & hole cutout outlines
+          buildZoneSubpaths();
+          ctx.globalAlpha = viewMode === 'xray' && !isCurrentSide && !isZoneSelected ? 0.55 : 0.92;
+          if (isZoneSelected) {
+            ctx.shadowColor = '#22D3EE';
+            ctx.shadowBlur = 12;
+          }
+          ctx.strokeStyle = isZoneSelected ? '#22D3EE' : color;
+          ctx.lineWidth = (isZoneSelected ? 2.4 : 1.5) / zoom;
+          if (zone.side === 'bottom' && viewMode === 'xray') {
+            ctx.setLineDash([8 / zoom, 5 / zoom]);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+
+          // Clearance isolation rings & thermal-spoke indicators for collided Vias / Pins
+          const collisions = inspectCopperZoneCollisions(zone, components, vias);
+          for (const item of collisions) {
+            if (item.status === 'isolated' || item.status === 'conflict') {
+              const clearR = (item.kind === 'via' ? 14 : 9 * pinBoardScale) + 3 / zoom;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(item.x, item.y, clearR, 0, Math.PI * 2);
+              ctx.strokeStyle = isZoneSelected ? '#F59E0B' : 'rgba(15, 23, 42, 0.85)';
+              ctx.lineWidth = (isZoneSelected ? 2.0 : 2.6) / zoom;
+              ctx.setLineDash([3.5 / zoom, 2.5 / zoom]);
+              ctx.stroke();
+              ctx.restore();
+            } else if (item.status === 'connected' && (isZoneSelected || isHighlighted)) {
+              const rIn = (item.kind === 'via' ? 11 : 6 * pinBoardScale);
+              const rOut = rIn + 8 / zoom;
+              ctx.save();
+              ctx.strokeStyle = color;
+              ctx.lineWidth = Math.max(1.8, 2.2 / zoom);
+              ctx.beginPath();
+              ctx.moveTo(item.x - rOut, item.y);
+              ctx.lineTo(item.x - rIn, item.y);
+              ctx.moveTo(item.x + rIn, item.y);
+              ctx.lineTo(item.x + rOut, item.y);
+              ctx.moveTo(item.x, item.y - rOut);
+              ctx.lineTo(item.x, item.y - rIn);
+              ctx.moveTo(item.x, item.y + rIn);
+              ctx.lineTo(item.x, item.y + rOut);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // Zone label badge inside polygon top-left safe anchor
+          const badgeText = `${net?.name || 'GND'} · ${zone.side === 'bottom' ? 'BOT' : 'TOP'}`;
+          const fontSize = Math.max(9, 11 / zoom);
+          ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+          const textW = ctx.measureText(badgeText).width;
+          const padX = 5 / zoom;
+          const bx = minX + 10 / zoom;
+          const by = minY + 10 / zoom;
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = isZoneSelected ? '#0891B2' : 'rgba(11, 15, 23, 0.88)';
+          ctx.fillRect(bx, by, textW + padX * 2, fontSize + 5 / zoom);
+          ctx.strokeStyle = isZoneSelected ? '#22D3EE' : color;
+          ctx.lineWidth = 1.1 / zoom;
+          ctx.strokeRect(bx, by, textW + padX * 2, fontSize + 5 / zoom);
+          ctx.fillStyle = isZoneSelected ? '#FFFFFF' : color;
+          ctx.fillText(badgeText, bx + padX, by + fontSize + 1.5 / zoom);
+          ctx.restore();
+        }
+      }
 
       // 2. Vector Traces
       if (visibility.showTraces) {
@@ -1253,6 +1498,42 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         ctx.restore();
       }
 
+      // 7b. Active Polygon Ground Zone Rubberband
+      if (activeZone && activeZone.points.length > 0) {
+        const zColor =
+          (activeZone.netId && netMap.get(activeZone.netId)?.color) || '#10B981';
+        ctx.save();
+        ctx.beginPath();
+        activeZone.points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.lineTo(cursorBoardPos.x, cursorBoardPos.y);
+        ctx.closePath();
+        ctx.fillStyle = zColor;
+        ctx.globalAlpha = 0.18;
+        ctx.fill();
+
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = zColor;
+        ctx.lineWidth = 2 / zoom;
+        ctx.setLineDash([6 / zoom, 4 / zoom]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        activeZone.points.forEach((p, idx) => {
+          ctx.beginPath();
+          const r = idx === 0 && activeZone.points.length >= 3 ? 6 / zoom : 3.5 / zoom;
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = idx === 0 ? '#FFFFFF' : zColor;
+          ctx.fill();
+          ctx.strokeStyle = zColor;
+          ctx.lineWidth = 1.5 / zoom;
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
       // 8. Auto-Trace Assist Suggested Path Preview
       if (autoTracePreview && autoTracePreview.length >= 2) {
         ctx.save();
@@ -1333,6 +1614,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       nets,
       traces,
       vias,
+      zones,
       fiducials,
       toolMode,
       placingPinForComponentId,
@@ -1342,6 +1624,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       selectedNetId,
       hoveredNetId,
       selectedTraceId,
+      selectedZoneId,
       selectedComponentIds,
       selectedViaIds,
       selectedTraceIds,
@@ -1349,6 +1632,7 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
       blockDrag,
       dragState,
       activeTrace,
+      activeZone,
       cursorBoardPos,
       autoTracePreview,
       showComponentNames,
@@ -1487,6 +1771,63 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
             setActiveTrace({ ...activeTrace, points: nextPts });
           }
         }
+        return;
+      }
+
+      if (toolMode === 'draw_zone') {
+        if (activeZone && activeZone.points.length >= 3) {
+          const first = activeZone.points[0];
+          if (Math.hypot(pt.x - first.x, pt.y - first.y) <= 12 / zoom) {
+            commitCurrentZone();
+            return;
+          }
+          setActiveZone({
+            ...activeZone,
+            points: [...activeZone.points, pt],
+          });
+        } else {
+          setActiveZone({
+            points: activeZone ? [...activeZone.points, pt] : [pt],
+            netId: activeZone?.netId ?? null,
+          });
+        }
+        return;
+      }
+
+      if (toolMode === 'detect_zone') {
+        const srcCanvas =
+          activeLayer === 'bottom'
+            ? bottomAlignedCanvasRef.current
+            : topBaseCanvasRef.current;
+        if (!srcCanvas) {
+          onNotify?.(`${activeLayer.toUpperCase()} PCB image is not loaded yet.`);
+          return;
+        }
+        const detected = detectCopperZoneAtPoint({
+          sourceCanvas: srcCanvas,
+          boardWidth,
+          boardHeight,
+          seedBoardX: pt.x,
+          seedBoardY: pt.y,
+          side: activeLayer,
+          existingComponents: components,
+          existingVias: vias,
+        });
+        if (!detected) {
+          onNotify?.(
+            'No uniform copper pour detected at click point. Click on a copper ground plate or use Draw Zone (G).'
+          );
+          return;
+        }
+        onCommitZone({
+          points: detected.points,
+          holes: detected.holes,
+          side: activeLayer,
+          netId: null,
+          detectMode: 'cv_flood',
+          excludedPinIds: detected.excludedPinIds,
+          excludedViaIds: detected.excludedViaIds,
+        });
         return;
       }
 
@@ -1645,6 +1986,14 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           origBbox: { ...hitComp.bbox },
           currentBbox: { ...hitComp.bbox },
         });
+        return;
+      }
+
+      // 7. Copper Zone / Ground Plane (select without blocking pins/vias/traces above)
+      const hitZone = findZoneAt(pt);
+      if (hitZone) {
+        onSelectZone(hitZone.id);
+        if (hitZone.netId) onSelectNet(hitZone.netId);
         return;
       }
 
@@ -1948,6 +2297,10 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
     };
 
     const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (toolMode === 'draw_zone' && activeZone && activeZone.points.length >= 3) {
+        commitCurrentZone();
+        return;
+      }
       if (toolMode === 'trace' && activeTrace && activeTrace.points.length >= 2) {
         commitCurrentTrace();
         return;
@@ -1996,6 +2349,18 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
         label: 'Auto-Trace Assist',
         shortcut: 'A',
         icon: <Wand2 className="w-4 h-4" />,
+      },
+      {
+        id: 'draw_zone',
+        label: 'Draw Ground / Copper Pour Zone Polygon',
+        shortcut: 'G',
+        icon: <Layers className="w-4 h-4" />,
+      },
+      {
+        id: 'detect_zone',
+        label: '1-Click Detect Ground Pour Plate',
+        shortcut: 'D',
+        icon: <PaintBucket className="w-4 h-4" />,
       },
       {
         id: 'via',
@@ -2305,6 +2670,55 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
           );
         })()}
 
+        {activeZone && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-emerald-400/70 dark:border-emerald-500/40 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-3 text-xs whitespace-nowrap">
+            <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="font-mono text-emerald-800 dark:text-emerald-300">
+              Drawing {activeLayer.toUpperCase()} Zone ({activeZone.points.length} pts)
+            </span>
+            <span className="text-[#64748B] dark:text-slate-400">
+              {activeZone.points.length >= 3
+                ? 'Click start point, Double-click, or Enter to close'
+                : 'Click at least 3 corners'}
+            </span>
+            {activeZone.points.length >= 3 && (
+              <button
+                type="button"
+                onClick={() => commitCurrentZone()}
+                className="px-2 py-0.5 rounded bg-[#D7F5EA] hover:bg-[#C3EEDF] text-[#145D47] border border-[#9EE2C9] dark:border-transparent dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 font-semibold flex items-center gap-1"
+              >
+                <Check className="w-3 h-3" />
+                <span>Finish Zone</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveZone(null)}
+              className="p-0.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white"
+            >
+              <XIcon className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {toolMode === 'draw_zone' && !activeZone && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-emerald-400/70 dark:border-emerald-500/40 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-2.5 text-xs whitespace-nowrap">
+            <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="font-mono text-emerald-800 dark:text-emerald-300">
+              Draw Ground Zone ({activeLayer.toUpperCase()}) · Click polygon corners around copper pour
+            </span>
+          </div>
+        )}
+
+        {toolMode === 'detect_zone' && !activeZone && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-emerald-400/70 dark:border-emerald-500/40 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-2.5 text-xs whitespace-nowrap">
+            <PaintBucket className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="font-mono text-emerald-800 dark:text-emerald-300">
+              1-Click Ground Detector ({activeLayer.toUpperCase()}) · Click bright copper pour plate to extract &amp; collide vias
+            </span>
+          </div>
+        )}
+
         {selectedTraceId && !selectedViaId && !activeTrace && !autoTracePreview && toolMode !== 'fiducial' && selectedComponentIds.length + selectedTraceIds.length + selectedViaIds.length <= 1 && (() => {
           const selTrace = traces.find((t) => t.id === selectedTraceId);
           if (!selTrace) return null;
@@ -2330,6 +2744,39 @@ export const PcbCanvasViewport = forwardRef<PcbCanvasHandle, PcbCanvasViewportPr
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>Remove Wire</span>
+                </button>
+              )}
+            </div>
+          );
+        })()}
+
+        {selectedZoneId && !selectedTraceId && !selectedViaId && !selectedComponentId && !activeTrace && !activeZone && !autoTracePreview && toolMode !== 'fiducial' && selectedComponentIds.length + selectedTraceIds.length + selectedViaIds.length === 0 && (() => {
+          const selZone = zones.find((z) => z.id === selectedZoneId);
+          if (!selZone) return null;
+          const net = nets.find((n) => n.id === selZone.netId);
+          const collisions = inspectCopperZoneCollisions(selZone, components, vias);
+          const connectedCnt = collisions.filter((c) => c.status === 'connected').length;
+          return (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-white/95 dark:bg-[#111827]/95 border border-emerald-400/70 dark:border-emerald-500/40 rounded-lg shadow-lg dark:shadow-xl flex items-center gap-3 text-xs whitespace-nowrap">
+              <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="font-mono text-emerald-800 dark:text-emerald-300 font-semibold flex items-center gap-1.5">
+                <span
+                  className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                  style={{ backgroundColor: net?.color || '#10B981' }}
+                />
+                {selZone.label || 'Copper Zone'} ({net?.name || 'GND'}) · {selZone.side.toUpperCase()}
+              </span>
+              <span className="text-[#64748B] dark:text-slate-400 font-mono">
+                {connectedCnt}/{collisions.length} collided
+              </span>
+              {onDeleteZone && (
+                <button
+                  type="button"
+                  onClick={() => onDeleteZone(selZone.id)}
+                  className="px-2 py-0.5 rounded bg-[#FFE8EE] hover:bg-[#FFD6E0] text-[#9F1239] border border-[#F8BBD0] dark:bg-rose-500/20 dark:border-rose-500/40 dark:hover:bg-rose-500/30 dark:text-rose-300 font-medium flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Remove Zone</span>
                 </button>
               )}
             </div>

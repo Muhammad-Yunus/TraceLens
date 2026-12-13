@@ -16,9 +16,11 @@ import {
   Spline,
   Cpu,
   CircleDot,
+  Layers,
 } from 'lucide-react';
 import {
   BoardVisibilitySettings,
+  CopperZone,
   DetectedComponent,
   FiducialPair,
   LayerTransform,
@@ -39,6 +41,7 @@ interface LeftSidebarProps {
   visibility: BoardVisibilitySettings;
   onVisibilityChange: (next: BoardVisibilitySettings) => void;
   vias: ViaPoint[];
+  zones: CopperZone[];
   nets: NetOverlay[];
   components: DetectedComponent[];
   traces: TraceSegment[];
@@ -66,6 +69,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   visibility,
   onVisibilityChange,
   vias,
+  zones,
   nets,
   components,
   traces,
@@ -98,6 +102,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const visibleTraceCount = visibility.showTraces
     ? traces.filter((t) => !hiddenNetSet.has(t.netId)).length
     : 0;
+  const visibleZoneCount = visibility.showZones
+    ? zones.filter((z) => z.visible !== false && !hiddenNetSet.has(z.netId)).length
+    : 0;
 
   const filteredNets = nets.filter((n) =>
     n.name.toLowerCase().includes(netQuery.trim().toLowerCase())
@@ -111,6 +118,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
   const countTracesForNet = (netId: string) =>
     traces.filter((t) => t.netId === netId).length;
+
+  const countZonesForNet = (netId: string) =>
+    zones.filter((z) => z.netId === netId).length;
 
   const commitRename = (netId: string) => {
     const cleaned = editingName.trim().toUpperCase().replace(/\s+/g, '_');
@@ -403,6 +413,13 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 icon: <CircleDot className="w-3.5 h-3.5 text-[#D97706] dark:text-amber-400" />,
                 active: visibility.showVias,
               },
+              {
+                key: 'showZones' as const,
+                label: 'Copper / Ground Zones',
+                countText: `${visibleZoneCount}/${zones.length}`,
+                icon: <Layers className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />,
+                active: visibility.showZones,
+              },
             ].map((row) => (
               <div
                 key={row.key}
@@ -535,6 +552,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
               const isEditing = editingNetId === net.id;
               const pinCount = countPinsForNet(net.id);
               const traceCount = countTracesForNet(net.id);
+              const zoneCount = countZonesForNet(net.id);
 
               return (
                 <div
@@ -595,7 +613,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                           </span>
                         </div>
                         <div className="text-[10px] font-mono text-[#64748B] dark:text-slate-500">
-                          {pinCount} pins · {traceCount} segs
+                          {pinCount} pins · {traceCount} segs{zoneCount > 0 ? ` · ${zoneCount} pour` : ''}
                         </div>
                       </div>
                     )}

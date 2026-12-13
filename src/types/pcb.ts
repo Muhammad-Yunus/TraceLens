@@ -8,6 +8,8 @@ export type ToolMode =
   | 'component_box'
   | 'trace'
   | 'auto_trace'
+  | 'draw_zone'
+  | 'detect_zone'
   | 'via'
   | 'fiducial';
 
@@ -17,6 +19,7 @@ export interface BoardVisibilitySettings {
   showParts: boolean;
   showTraces: boolean;
   showVias: boolean;
+  showZones: boolean;
 }
 
 export type ComponentCategory =
@@ -99,6 +102,23 @@ export interface TraceSegment {
   width: number;
   startPinId?: string;
   endPinId?: string;
+}
+
+export interface CopperZone {
+  id: string;
+  netId: string;
+  side: BoardSide;
+  /** Outer boundary polygon vertices in canonical board pixel coordinates */
+  points: Point2D[];
+  /** Optional isolated cutouts / clearance holes inside the copper pour */
+  holes?: Point2D[][];
+  /** Component pin IDs inside polygon intentionally kept isolated (clearance gap) */
+  excludedPinIds?: string[];
+  /** Via IDs inside polygon intentionally kept isolated (clearance gap) */
+  excludedViaIds?: string[];
+  detectMode?: 'manual' | 'cv_flood';
+  label?: string;
+  visible?: boolean;
 }
 
 export interface ViaPoint {
@@ -190,6 +210,7 @@ export interface ProjectBoardData {
   nets: NetOverlay[];
   traces: TraceSegment[];
   vias: ViaPoint[];
+  zones?: CopperZone[];
 }
 
 export interface ProjectState extends ProjectBoardData {

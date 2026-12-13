@@ -29,6 +29,12 @@ export { extractCopperTracesAndNets } from './prismCore/traceEngine';
 export type { PrismExtractionStats } from './prismCore/traceEngine';
 
 export {
+  detectCopperZoneFromRgba,
+  detectCopperZoneAtPoint,
+} from './prismCore/zoneDetector';
+export type { DetectedCopperZoneResult } from './prismCore/zoneDetector';
+
+export {
   applyCopperEnhancement,
   autoTraceCopperPath,
   extractCvComponentProposals,

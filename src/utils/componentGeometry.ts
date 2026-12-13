@@ -1,11 +1,13 @@
 import {
   BoardSide,
   ComponentCategory,
+  CopperZone,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
   NetOverlay,
   PinDefinition,
   PinElectricalType,
+  Point2D,
   TraceSegment,
   ViaPoint,
 } from '../types/pcb';
@@ -478,5 +480,298 @@ export function syncThroughHolePinVias(
   return {
     components: nextComponents,
     vias: [...manualOrCvVias, ...syncedThVias],
+  };
+}
+
+function distToPolygonEdge(x: number, y: number, poly: Point2D[]): number {
+  let minD = Infinity;
+  const n = poly.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const ax = poly[j].x;
+    const ay = poly[j].y;
+    const bx = poly[i].x;
+    const by = poly[i].y;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    const t =
+      lenSq > 1e-8 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lenSq)) : 0;
+    const d = Math.hypot(x - (ax + t * dx), y - (ay + t * dy));
+    if (d < minD) minD = d;
+  }
+  return minD;
+}
+
+/**
+ * Ray-casting point-in-polygon check with optional edge tolerance.
+ */
+export function isPointInPolygon(
+  x: number,
+  y: number,
+  poly: Point2D[],
+  edgeTolerancePx = 0
+): boolean {
+  if (poly.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i].x;
+    const yi = poly[i].y;
+    const xj = poly[j].x;
+    const yj = poly[j].y;
+    const intersect =
+      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-9) + xi;
+    if (intersect) inside = !inside;
+  }
+  if (inside) return true;
+  if (edgeTolerancePx > 0) {
+    return distToPolygonEdge(x, y, poly) <= edgeTolerancePx;
+  }
+  return false;
+}
+
+/**
+ * Checks whether (x, y) falls inside a CopperZone's outer boundary while NOT
+ * falling inside any of the zone's isolated cutout hole polygons.
+ */
+export function isPointInCopperZone(
+  x: number,
+  y: number,
+  zone: CopperZone,
+  edgeTolerancePx = 0
+): boolean {
+  if (zone.points.length < 3) return false;
+  if (!isPointInPolygon(x, y, zone.points, edgeTolerancePx)) return false;
+  if (zone.holes && zone.holes.length > 0) {
+    for (const hole of zone.holes) {
+      if (hole.length >= 3 && isPointInPolygon(x, y, hole, 0)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+export interface ZoneCollisionItem {
+  kind: 'via' | 'pin';
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  netId: string | null;
+  status: 'connected' | 'isolated' | 'conflict';
+  linkedPinId?: string;
+  linkedViaId?: string;
+  compId?: string;
+}
+
+/**
+ * Finds all Vias and layer-matching / Through-Hole Pins geometrically inside a CopperZone,
+ * reporting whether each item is connected to the zone net, explicitly excluded (clearance),
+ * or held off due to a conflicting net assignment.
+ */
+export function inspectCopperZoneCollisions(
+  zone: CopperZone,
+  components: DetectedComponent[],
+  vias: ViaPoint[]
+): ZoneCollisionItem[] {
+  const excludedVias = new Set(zone.excludedViaIds ?? []);
+  const excludedPins = new Set(zone.excludedPinIds ?? []);
+  const items: ZoneCollisionItem[] = [];
+  const handledPinIds = new Set<string>();
+
+  for (const via of vias) {
+    const tol = Math.min(4, Math.max(1.5, via.diameter * 0.2));
+    if (!isPointInCopperZone(via.x, via.y, zone, tol)) continue;
+
+    const linkedPin = via.pinId
+      ? components.flatMap((c) => c.pins.map((p) => ({ comp: c, pin: p }))).find((e) => e.pin.id === via.pinId)
+      : undefined;
+
+    if (linkedPin) handledPinIds.add(linkedPin.pin.id);
+
+    const isExplicitlyExcluded =
+      excludedVias.has(via.id) || (via.pinId ? excludedPins.has(via.pinId) : false);
+    const effectiveNet = via.netId || linkedPin?.pin.netId || null;
+
+    let status: ZoneCollisionItem['status'] = 'isolated';
+    if (isExplicitlyExcluded) {
+      status = 'isolated';
+    } else if (effectiveNet && effectiveNet === zone.netId) {
+      status = 'connected';
+    } else if (effectiveNet && effectiveNet !== zone.netId) {
+      status = 'conflict';
+    }
+
+    items.push({
+      kind: 'via',
+      id: via.id,
+      label: via.label || (linkedPin ? `${linkedPin.comp.designator}.${linkedPin.pin.pinNumber}` : 'VIA'),
+      x: via.x,
+      y: via.y,
+      netId: effectiveNet,
+      status,
+      linkedPinId: linkedPin?.pin.id,
+      compId: linkedPin?.comp.id,
+    });
+  }
+
+  for (const comp of components) {
+    for (const pin of comp.pins) {
+      if (handledPinIds.has(pin.id)) continue;
+      if (comp.side !== zone.side && !pin.isThroughHole) continue;
+      if (!isPointInCopperZone(pin.x, pin.y, zone, 3)) continue;
+
+      const isExplicitlyExcluded = excludedPins.has(pin.id);
+      let status: ZoneCollisionItem['status'] = 'isolated';
+      if (isExplicitlyExcluded) {
+        status = 'isolated';
+      } else if (pin.netId && pin.netId === zone.netId) {
+        status = 'connected';
+      } else if (pin.netId && pin.netId !== zone.netId) {
+        status = 'conflict';
+      }
+
+      items.push({
+        kind: 'pin',
+        id: pin.id,
+        label: `${comp.designator}.${pin.pinNumber}${pin.pinName && pin.pinName !== pin.pinNumber ? ` (${pin.pinName})` : ''}`,
+        x: pin.x,
+        y: pin.y,
+        netId: pin.netId,
+        status,
+        compId: comp.id,
+      });
+    }
+  }
+
+  return items;
+}
+
+/**
+ * Collides CopperZones (Ground / Power Pours) against all Vias and matching-layer / Through-Hole
+ * component pins. Unassigned non-excluded vias and pins touching a pour inherit the pour's netId
+ * (and propagate across layers via Through-Hole vias), while already-assigned conflicting signal nets
+ * and excluded clearance pads stay safely isolated.
+ */
+export function reconcileCopperZonesWithViasAndPins(
+  components: DetectedComponent[],
+  vias: ViaPoint[],
+  zones: CopperZone[],
+  nets?: NetOverlay[],
+  options?: {
+    targetZoneId?: string;
+    connectUnassigned?: boolean;
+  }
+): {
+  components: DetectedComponent[];
+  vias: ViaPoint[];
+  connectedViaCount: number;
+  connectedPinCount: number;
+} {
+  if (!zones || zones.length === 0) {
+    return { components, vias, connectedViaCount: 0, connectedPinCount: 0 };
+  }
+
+  const validNetIds = nets ? new Set(nets.map((n) => n.id)) : null;
+  const isValidNet = (id?: string | null): id is string =>
+    Boolean(id && (!validNetIds || validNetIds.has(id)));
+
+  const nextComponents = components.map((c) => ({
+    ...c,
+    pins: c.pins.map((p) => ({ ...p })),
+  }));
+  const nextVias = vias.map((v) => ({ ...v }));
+
+  const pinById = new Map<string, { comp: DetectedComponent; pin: PinDefinition }>();
+  for (const comp of nextComponents) {
+    for (const pin of comp.pins) {
+      pinById.set(pin.id, { comp, pin });
+    }
+  }
+
+  let connectedViaCount = 0;
+  let connectedPinCount = 0;
+  const connectUnassigned = options?.connectUnassigned !== false;
+
+  for (const zone of zones) {
+    if (options?.targetZoneId && zone.id !== options.targetZoneId) continue;
+    if (!isValidNet(zone.netId) || zone.points.length < 3) continue;
+
+    const excludedVias = new Set(zone.excludedViaIds ?? []);
+    const excludedPins = new Set(zone.excludedPinIds ?? []);
+
+    // 1. Vias colliding with this zone (Vias pierce both Top & Bottom layers!)
+    for (const via of nextVias) {
+      if (excludedVias.has(via.id) || (via.pinId && excludedPins.has(via.pinId))) {
+        continue;
+      }
+      const tol = Math.min(4, Math.max(1.5, via.diameter * 0.2));
+      if (!isPointInCopperZone(via.x, via.y, zone, tol)) continue;
+
+      const linkedEntry =
+        (via.pinId ? pinById.get(via.pinId) : undefined) ??
+        (() => {
+          for (const comp of nextComponents) {
+            for (const pin of comp.pins) {
+              if (Math.hypot(pin.x - via.x, pin.y - via.y) <= 9) {
+                return { comp, pin };
+              }
+            }
+          }
+          return undefined;
+        })();
+
+      if (connectUnassigned && !isValidNet(via.netId)) {
+        // Only inherit zone net if linked pin doesn't already hold a different valid net
+        if (!linkedEntry || !isValidNet(linkedEntry.pin.netId) || linkedEntry.pin.netId === zone.netId) {
+          via.netId = zone.netId;
+          connectedViaCount++;
+        }
+      }
+
+      if (
+        via.netId === zone.netId &&
+        linkedEntry &&
+        !excludedPins.has(linkedEntry.pin.id) &&
+        !isValidNet(linkedEntry.pin.netId)
+      ) {
+        linkedEntry.pin.netId = zone.netId;
+        connectedPinCount++;
+      }
+    }
+
+    // 2. Component pins on zone.side (or THT pins) colliding with this zone
+    for (const comp of nextComponents) {
+      for (const pin of comp.pins) {
+        if (excludedPins.has(pin.id)) continue;
+        if (comp.side !== zone.side && !pin.isThroughHole) continue;
+        if (!isPointInCopperZone(pin.x, pin.y, zone, 3)) continue;
+
+        if (connectUnassigned && !isValidNet(pin.netId)) {
+          pin.netId = zone.netId;
+          connectedPinCount++;
+        }
+
+        if (pin.netId === zone.netId) {
+          for (const via of nextVias) {
+            if (excludedVias.has(via.id)) continue;
+            if (
+              (via.pinId === pin.id || Math.hypot(via.x - pin.x, via.y - pin.y) <= 9) &&
+              !isValidNet(via.netId)
+            ) {
+              via.netId = zone.netId;
+              connectedViaCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    components: nextComponents,
+    vias: nextVias,
+    connectedViaCount,
+    connectedPinCount,
   };
 }

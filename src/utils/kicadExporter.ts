@@ -51,6 +51,7 @@ import {
 } from 'kicadts';
 import {
   BoardSide,
+  CopperZone,
   DEFAULT_VIA_DIAMETER,
   DetectedComponent,
   NetOverlay,
@@ -63,6 +64,7 @@ import {
   layoutPinsAroundBbox,
   normalizeCategory,
   normalizePinType,
+  reconcileCopperZonesWithViasAndPins,
   reconcilePinNetsFromTracesAndVias,
   syncThroughHolePinVias,
 } from './componentGeometry';
@@ -854,6 +856,7 @@ export function generateNetlistJson(project: ProjectBoardData): string {
       ),
       traceSegments: project.traces.filter((t) => t.netId === n.id).length,
       vias: project.vias.filter((v) => v.netId === n.id).length,
+      zones: (project.zones ?? []).filter((z) => z.netId === n.id).length,
     })),
     traces: project.traces.map((t) => ({
       id: t.id,
@@ -877,6 +880,19 @@ export function generateNetlistJson(project: ProjectBoardData): string {
       isThroughHolePin: v.isThroughHolePin,
       componentId: v.componentId,
       pinId: v.pinId,
+    })),
+    zones: (project.zones ?? []).map((z) => ({
+      id: z.id,
+      net: netNameById.get(z.netId) ?? null,
+      netId: z.netId,
+      side: z.side,
+      points: z.points,
+      holes: z.holes,
+      excludedPinIds: z.excludedPinIds,
+      excludedViaIds: z.excludedViaIds,
+      detectMode: z.detectMode,
+      label: z.label,
+      visible: z.visible,
     })),
   };
   return JSON.stringify(netlist, null, 2);
@@ -904,6 +920,7 @@ export interface ImportedNetlistSummary {
     componentsAdded: number;
     tracesImported: number;
     viasImported: number;
+    zonesImported: number;
     hadExactPositions: boolean;
   };
 }
@@ -1373,15 +1390,85 @@ export function parseAndMergeNetlistJson(
     }
   }
 
+  // Merge or restore copper zones (ground/power planes) if present in v2 netlist
+  const nextZones: CopperZone[] = [...(currentBoard.zones ?? [])];
+  let zonesImported = 0;
+  if (Array.isArray(parsed.zones)) {
+    for (const rz of parsed.zones) {
+      if (!rz || !Array.isArray(rz.points) || rz.points.length < 3) continue;
+      const net = ensureNet(rz.net ?? 'GND', undefined, undefined, undefined, rz.netId);
+      const fallbackNet = net ?? nextNets[0];
+      if (!fallbackNet) continue;
+
+      const scaledPts: Point2D[] = rz.points
+        .filter((p: any) => p && typeof p.x === 'number' && typeof p.y === 'number')
+        .map((p: any) => ({ x: p.x * scaleX, y: p.y * scaleY }));
+      if (scaledPts.length < 3) continue;
+
+      const scaledHoles: Point2D[][] | undefined = Array.isArray(rz.holes)
+        ? rz.holes
+            .map((poly: any) =>
+              Array.isArray(poly)
+                ? poly
+                    .filter((p: any) => p && typeof p.x === 'number' && typeof p.y === 'number')
+                    .map((p: any) => ({ x: p.x * scaleX, y: p.y * scaleY }))
+                : []
+            )
+            .filter((poly: Point2D[]) => poly.length >= 3)
+        : undefined;
+
+      const zoneId =
+        typeof rz.id === 'string' && rz.id.trim()
+          ? rz.id
+          : `zone_imp_${now}_${nextZones.length + 1}`;
+      const existingZoneIdx = nextZones.findIndex((z) => z.id === zoneId);
+      const importedZone: CopperZone = {
+        id: zoneId,
+        netId: fallbackNet.id,
+        side: rz.side === 'top' ? 'top' : 'bottom',
+        points: scaledPts,
+        holes: scaledHoles && scaledHoles.length > 0 ? scaledHoles : undefined,
+        excludedPinIds: Array.isArray(rz.excludedPinIds)
+          ? rz.excludedPinIds
+              .filter((id: any) => typeof id === 'string')
+              .map((id: string) => pinIdRemap.get(id) ?? id)
+          : undefined,
+        excludedViaIds: Array.isArray(rz.excludedViaIds)
+          ? rz.excludedViaIds.filter((id: any) => typeof id === 'string')
+          : undefined,
+        detectMode: rz.detectMode === 'cv_flood' ? 'cv_flood' : 'manual',
+        label: typeof rz.label === 'string' ? rz.label : undefined,
+        visible: typeof rz.visible === 'boolean' ? rz.visible : undefined,
+      };
+      if (existingZoneIdx !== -1) {
+        nextZones[existingZoneIdx] = importedZone;
+      } else {
+        nextZones.push(importedZone);
+      }
+      zonesImported++;
+    }
+  }
+
   const reconciled = reconcilePinNetsFromTracesAndVias(
     nextComponents,
     nextTraces,
     nextVias,
     nextNets
   );
-  const synced = syncThroughHolePinVias(
+  const syncedPreZone = syncThroughHolePinVias(
     reconciled.components,
     reconciled.vias,
+    DEFAULT_VIA_DIAMETER
+  );
+  const zoneReconciled = reconcileCopperZonesWithViasAndPins(
+    syncedPreZone.components,
+    syncedPreZone.vias,
+    nextZones,
+    nextNets
+  );
+  const synced = syncThroughHolePinVias(
+    zoneReconciled.components,
+    zoneReconciled.vias,
     DEFAULT_VIA_DIAMETER
   );
 
@@ -1398,6 +1485,7 @@ export function parseAndMergeNetlistJson(
       components: synced.components,
       traces: nextTraces,
       vias: synced.vias,
+      zones: nextZones,
     },
     stats: {
       netsAdded,
@@ -1406,7 +1494,8 @@ export function parseAndMergeNetlistJson(
       componentsAdded,
       tracesImported,
       viasImported,
-      hadExactPositions: componentsWithBbox > 0 || tracesImported > 0,
+      zonesImported,
+      hadExactPositions: componentsWithBbox > 0 || tracesImported > 0 || zonesImported > 0,
     },
   };
 }
